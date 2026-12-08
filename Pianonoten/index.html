@@ -152,7 +152,7 @@ details.mi>summary::-webkit-details-marker{display:none}
       <button class="chip R" id="chipR" type="button" aria-label="Rechterhand" title="Rechterhand: tik om te wisselen tussen aan, gedempt en verborgen">R</button>
       <button class="ic" id="loopBtn" type="button" aria-label="Stuk herhalen" title="Stuk herhalen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
       <button class="pillbtn" id="speedBtn" type="button" aria-label="Tempo en zoom" title="Tempo en zoom: tik om het tempo aan te passen"><span id="speedLbl">120 BPM</span></button>
-      <button class="ic" id="pracBtn" type="button" aria-label="Oefenen" title="Oefenen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></button>
+      <button class="ic" id="pracBtn" type="button" hidden aria-label="Oefenen" title="Oefenen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></button>
     </div>
     <input id="scrub" type="range" min="0" max="0" value="0" step="0.05" aria-label="Positie in het stuk">
   </div>
@@ -174,11 +174,19 @@ details.mi>summary::-webkit-details-marker{display:none}
   <select id="songSel" class="songsel"></select>
   <span id="srcTag" hidden></span>
 
+  <div class="upbox" id="upBox" hidden>
+    <p class="note" style="margin:10px 0 8px">Kies een MIDI-bestand om te uploaden.</p>
+    <label class="btn primary" for="json">MIDI-bestand kiezen<input id="json" type="file" accept=".mid,.midi,audio/midi,audio/x-midi,.json,application/json"></label>
+  </div>
+    <div class="busy" id="busy" hidden role="status" aria-live="polite"><div class="spin" aria-hidden="true"></div><div><b id="busyT">Bezig…</b><div class="note" id="busyS"></div></div><button id="busyStop" type="button">Stop</button></div>
+    <div class="bar" id="bar"><i id="barI"></i></div>
+    <div id="status" role="status" aria-live="polite"></div>
+  <div id="legacy" hidden>
   <details id="loadBox" class="mi"><summary>Stuk laden</summary>
     <p class="note" style="margin:8px 0">Een foto of screenshot van een partituur, een MIDI-bestand of een notenbestand.</p>
     <div class="row">
       <label class="btn primary" id="photoBtn" for="photo">Foto of screenshot van partituur<input id="photo" type="file" accept="image/*" multiple></label>
-      <label class="btn" for="json">MIDI- of notenbestand<input id="json" type="file" accept=".mid,.midi,audio/midi,audio/x-midi,.json,application/json"></label>
+      
       <button id="demo" type="button">Voorbeeld</button>
       <button id="keyBtn" class="linkbtn" type="button" hidden>API-sleutel</button>
     </div>
@@ -196,9 +204,6 @@ details.mi>summary::-webkit-details-marker{display:none}
       <label class="sl" for="sig"><span>Maat</span><select id="sig"><option value="4/4">4/4</option></select></label>
       <button id="reread" type="button" hidden>Foto opnieuw lezen</button>
     </div>
-    <div class="busy" id="busy" hidden role="status" aria-live="polite"><div class="spin" aria-hidden="true"></div><div><b id="busyT">Bezig…</b><div class="note" id="busyS"></div></div><button id="busyStop" type="button">Stop</button></div>
-    <div class="bar" id="bar"><i id="barI"></i></div>
-    <div id="status" role="status" aria-live="polite"></div>
   </details>
 
   <details id="libBox" class="mi"><summary>Mijn nummers</summary>
@@ -228,7 +233,8 @@ details.mi>summary::-webkit-details-marker{display:none}
       <div class="sl"><label for="sens">Gevoeligheid</label><input id="sens" type="range" min="4" max="30" value="10"><b id="sensV">10%</b></div>
     </div>
   </details>
-  <p class="ver"><span id="ver">versie 13</span></p>
+  </div>
+  <p class="ver"><span id="ver">versie 15</span></p>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
@@ -774,12 +780,16 @@ function stopAll(){
   try{newBus();}catch(e){}
   setPlayIcon(false);draw();
 }
-function startPlayback(from){
+function clickAt(w,accent){const c=ctx(),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=accent?1500:1000;g.gain.setValueAtTime(0.0001,w);g.gain.exponentialRampToValueAtTime(accent?0.5:0.32,w+0.003);g.gain.exponentialRampToValueAtTime(0.0001,w+0.06);o.connect(g);g.connect(bus);o.start(w);o.stop(w+0.08);}
+function startPlayback(from,countIn){
   const c=ctx(),orig=$('src').value==='orig'&&song.buf,speed=orig?1:speedFactor();
   const lp=(loopOn&&loop)?{a:loop.a,b:loop.b}:null;
   if(lp&&(from>=lp.b-0.05||from<lp.a-0.05))from=lp.a;
   newBus();haltSched();
-  const t0=c.currentTime+0.12;pl={t0,from,speed,idx:0,segs:[{w:t0,s:from}],lp,orig:!!orig};
+  const orig0=!!orig;let lead=0;const tS=c.currentTime+0.12;
+  if(countIn){const nB=song.hasBeats&&!orig0?song.sig.num:4,beat=song.hasBeats&&!orig0?(4/song.sig.den)*60/song.bpm/speed:0.5;
+    for(let i=0;i<nB;i++)clickAt(tS+i*beat,i===0);lead=nB*beat;}
+  const t0=tS+lead;pl={t0,from,speed,idx:0,segs:[{w:t0,s:from}],lp,orig:!!orig};
   if(orig){const s=c.createBufferSource();s.buffer=song.buf;s.connect(bus);
     if(lp){s.loop=true;s.loopStart=lp.a;s.loopEnd=Math.min(lp.b,song.buf.duration);}
     s.start(t0,from);pl.src=s;s.onended=()=>{if(mode==='play'&&pl&&pl.src===s)stopAll();};}
@@ -808,7 +818,7 @@ function startPlayback(from){
     if(!pl)return;let t;
     if(pl.orig){t=(c.currentTime-t0)+from;if(lp&&t>=lp.b)t=lp.a+((t-lp.a)%(lp.b-lp.a));}
     else{let sg=pl.segs[0];for(const x of pl.segs)if(x.w<=c.currentTime)sg=x;t=sg.s+(c.currentTime-sg.w)*speed;}
-    view.head=t;draw();if(!scrubbing)$('scrub').value=Math.min(t,+$('scrub').max);pl.raf=requestAnimationFrame(loopFn);
+    t=Math.max(t,from);view.head=t;draw();if(!scrubbing)$('scrub').value=Math.min(t,+$('scrub').max);pl.raf=requestAnimationFrame(loopFn);
   };loopFn();
 }
 function seek(t){
@@ -827,7 +837,7 @@ async function play(){
   else status('');
   if(view.head>=song.dur-1)view.head=0;
   mode='play';setPlayIcon(true);
-  startPlayback(view.head);
+  startPlayback(view.head,true);
 }
 
 /* ---------- partituur lezen (Claude) ---------- */
@@ -1274,7 +1284,8 @@ function parseMidi(buf){
 async function loadMidiFile(f){
   try{const r=parseMidi(await f.arrayBuffer());
     setNotes(beatNotes(r.notes,r.bpm),f.name.replace(/\.midi?$/i,''),{beats:true,bpm:r.bpm,sig:r.sig});
-    status(r.notes.length+' noten uit het MIDI-bestand geladen. Tempo '+r.bpm+' bpm, maat '+r.sig.num+'/'+r.sig.den+'. Is het tempo of de maat anders in het stuk, dan kun je ze bijstellen onder Stuk laden.');}
+    {const nm=f.name.replace(/\.midi?$/i,'');$('saveName').value=nm;saveSong();refreshSongSel();syncSongSel();$('upBox').hidden=true;}
+    status(r.notes.length+' noten uit het MIDI-bestand geladen. Tempo '+r.bpm+' bpm, maat '+r.sig.num+'/'+r.sig.den+'.');}
   catch(e){status('Dit MIDI-bestand kon ik niet lezen.',true);}
 }
 
@@ -1282,7 +1293,7 @@ async function loadMidiFile(f){
 function refreshSongSel(){
   const sel=$('songSel'),keep=sel.value;sel.textContent='';
   const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);};
-  add('add','＋ Nummer uploaden (MIDI of foto)');add('','Kies een nummer…');sel.options[1].hidden=true;sel.options[1].disabled=true;DEFAULTS.forEach((d,i)=>add('def:'+i,d.name));add('demo','Voorbeeld: Ode an die Freude');
+  add('add','＋ Nummer uploaden (MIDI)');add('','Kies een nummer…');sel.options[1].hidden=true;sel.options[1].disabled=true;DEFAULTS.forEach((d,i)=>add('def:'+i,d.name));add('demo','Voorbeeld: Ode an die Freude');
   for(const it of (libLoad()||[]))if(!DEFAULTS.some(d=>d.name===it.name))add('id:'+it.id,it.name);
   sel.value=[...sel.options].some(o=>o.value===keep&&o.value!=='add')?keep:'';
 }
@@ -1334,7 +1345,7 @@ $('loopBtn').addEventListener('click',()=>{
 $('stopPrac').addEventListener('click',()=>{if(pr)endPractice(true);toast('');});
 $('songSel').addEventListener('change',e=>{
   const v=e.target.value;
-  if(v==='add'){$('loadBox').open=true;syncSongSel();try{$('loadBox').scrollIntoView({block:'nearest'});}catch(_){}return;}
+  if(v==='add'){$('upBox').hidden=false;syncSongSel();return;}$('upBox').hidden=true;
   if(!v||mode!=='idle'){if(mode!=='idle')refreshSongSel();return;}
   if(v==='demo'){loadExample();return;}
   if(v.startsWith('def:')){openDefault(+v.slice(4));return;}
