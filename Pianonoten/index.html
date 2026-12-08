@@ -100,6 +100,8 @@ button.ic.play{width:52px;height:52px;background:var(--accent);color:var(--accen
 button.ic.play svg{width:26px;height:26px}
 button.ic small{position:absolute;bottom:2px;left:0;right:0;text-align:center;font:600 9.5px var(--f-body);color:var(--muted)}
 button.ic.active small{color:var(--accent-ink)}
+button.pillbtn{height:38px;min-height:38px;padding:0 13px;border-radius:19px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--ink);font:700 14px var(--f-head);font-variant-numeric:tabular-nums;white-space:nowrap;justify-content:center;margin:0 2px}
+button.pillbtn.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 button.chip{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;justify-content:center;font:700 14px var(--f-head);border:2px solid var(--c);background:var(--c);color:#fff}
 button.chip.L{--c:var(--note2)}button.chip.R{--c:var(--note)}
 button.chip.mute{background:transparent;color:var(--c);opacity:.75;border-style:dashed}
@@ -124,7 +126,13 @@ button.chip.hide{background:transparent;color:var(--muted);border-color:var(--li
 .panel h3{font:600 13px var(--f-head);margin:18px 0 8px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .songsel{width:100%;font-size:16px;padding:12px}
 .ver{font-size:12px;color:var(--muted);margin-top:18px}
-@media (max-width:560px){.title{display:none}.bar1{gap:0}button.ic{width:40px}button.ic.play{width:48px}button.chip{width:32px;height:32px;min-height:32px}}
+details.mi{margin-top:0;border-top:1px solid var(--line);padding:14px 0}
+details.mi>summary{font:600 16px var(--f-head);list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:30px}
+details.mi>summary::after{content:'›';font-size:22px;color:var(--muted);transition:transform .2s}
+details.mi[open]>summary::after{transform:rotate(90deg)}
+details.mi>summary::-webkit-details-marker{display:none}
+.songsel{margin-bottom:14px}
+@media (max-width:560px){button.pillbtn{padding:0 9px;font-size:12.5px}.title{display:none}.bar1{gap:0}button.ic{width:40px}button.ic.play{width:48px}button.chip{width:32px;height:32px;min-height:32px}}
 @media (prefers-reduced-motion:reduce){.panel{transition:none}}
 </style>
 
@@ -143,7 +151,7 @@ button.chip.hide{background:transparent;color:var(--muted);border-color:var(--li
       <button class="chip L" id="chipL" type="button" aria-label="Linkerhand" title="Linkerhand: tik om te wisselen tussen aan, gedempt en verborgen">L</button>
       <button class="chip R" id="chipR" type="button" aria-label="Rechterhand" title="Rechterhand: tik om te wisselen tussen aan, gedempt en verborgen">R</button>
       <button class="ic" id="loopBtn" type="button" aria-label="Stuk herhalen" title="Stuk herhalen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
-      <button class="ic" id="speedBtn" type="button" aria-label="Tempo en zoom" title="Tempo en zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><small id="speedLbl">100%</small></button>
+      <button class="pillbtn" id="speedBtn" type="button" aria-label="Tempo en zoom" title="Tempo en zoom: tik om het tempo aan te passen"><span id="speedLbl">120 BPM</span></button>
       <button class="ic" id="pracBtn" type="button" aria-label="Oefenen" title="Oefenen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></button>
     </div>
     <input id="scrub" type="range" min="0" max="0" value="0" step="0.05" aria-label="Positie in het stuk">
@@ -152,7 +160,7 @@ button.chip.hide{background:transparent;color:var(--muted);border-color:var(--li
   <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastT"></span><button id="stopPrac" type="button" hidden>Stop oefenen</button></div>
 
   <div class="pop" id="popSpeed" hidden>
-    <label class="pl" for="speed"><span>Tempo <b id="speedV">100%</b></span><input id="speed" type="range" min="40" max="120" value="100" step="5"></label>
+    <label class="pl" for="speed"><span>Tempo <b id="speedV">100 BPM</b></span><input id="speed" type="range" min="40" max="120" value="100" step="5"></label>
     <label class="pl" for="zoom"><span>Zoom <b>noten per scherm</b></span><input id="zoom" type="range" min="2" max="12" value="4"></label>
   </div>
  </div>
@@ -164,40 +172,36 @@ button.chip.hide{background:transparent;color:var(--muted);border-color:var(--li
   <h2>Pianonoten <button class="ic" id="menuClose" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
   <label class="note" for="songSel">Nummer</label>
   <select id="songSel" class="songsel"></select>
-  <p class="note" style="margin-top:8px"><span id="srcTag"></span></p>
+  <span id="srcTag" hidden></span>
 
-  <h3>Stuk laden</h3>
-  <div class="row">
-    <label class="btn primary" id="photoBtn" for="photo">Foto of screenshot van partituur<input id="photo" type="file" accept="image/*" multiple></label>
-    <label class="btn" for="json">MIDI- of notenbestand<input id="json" type="file" accept=".mid,.midi,audio/midi,audio/x-midi,.json,application/json"></label>
-    <button id="demo" type="button">Voorbeeld</button>
-    <button id="keyBtn" class="linkbtn" type="button" hidden>API-sleutel</button>
-  </div>
-  <div class="keybox" id="keyBox" hidden>
-    <p class="note" style="margin:0 0 8px">Foto's lezen doet Claude. Buiten de Claude-app heb je daarvoor een eigen API-sleutel van Anthropic nodig. Die blijft alleen op dit toestel bewaard. Het lezen kost een klein bedrag per foto op jouw account: zet bij voorkeur een bestedingslimiet op die sleutel.</p>
+  <details id="loadBox" class="mi"><summary>Stuk laden</summary>
+    <p class="note" style="margin:8px 0">Een foto of screenshot van een partituur, een MIDI-bestand of een notenbestand.</p>
     <div class="row">
-      <input id="keyIn" type="password" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" aria-label="API-sleutel">
-      <button id="keySave" class="primary" type="button">Bewaar en kies foto</button>
-      <button id="keyCancel" type="button">Annuleer</button>
+      <label class="btn primary" id="photoBtn" for="photo">Foto of screenshot van partituur<input id="photo" type="file" accept="image/*" multiple></label>
+      <label class="btn" for="json">MIDI- of notenbestand<input id="json" type="file" accept=".mid,.midi,audio/midi,audio/x-midi,.json,application/json"></label>
+      <button id="demo" type="button">Voorbeeld</button>
+      <button id="keyBtn" class="linkbtn" type="button" hidden>API-sleutel</button>
     </div>
-    <p class="note" style="margin:8px 0 0"><a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Sleutel aanmaken</a> · <button id="keyDel" class="linkbtn" type="button">Sleutel van dit toestel verwijderen</button></p>
-  </div>
-  <div class="row" id="tempoRow" style="margin-top:12px">
-    <div class="sl"><label for="bpm">Tempo van het stuk</label><input id="bpm" type="range" min="30" max="240" value="100"><b id="bpmV">100</b><span>bpm</span></div>
-    <label class="sl" for="sig"><span>Maat</span><select id="sig"><option value="4/4">4/4</option></select></label>
-    <button id="reread" type="button" hidden>Foto opnieuw lezen</button>
-  </div>
-  <div class="busy" id="busy" hidden role="status" aria-live="polite"><div class="spin" aria-hidden="true"></div><div><b id="busyT">Bezig…</b><div class="note" id="busyS"></div></div><button id="busyStop" type="button">Stop</button></div>
-  <div class="bar" id="bar"><i id="barI"></i></div>
-  <div id="status" role="status" aria-live="polite"></div>
+    <div class="keybox" id="keyBox" hidden>
+      <p class="note" style="margin:0 0 8px">Foto's lezen doet Claude. Buiten de Claude-app heb je daarvoor een eigen API-sleutel van Anthropic nodig. Die blijft alleen op dit toestel bewaard. Het lezen kost een klein bedrag per foto op jouw account: zet bij voorkeur een bestedingslimiet op die sleutel.</p>
+      <div class="row">
+        <input id="keyIn" type="password" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" aria-label="API-sleutel">
+        <button id="keySave" class="primary" type="button">Bewaar en kies foto</button>
+        <button id="keyCancel" type="button">Annuleer</button>
+      </div>
+      <p class="note" style="margin:8px 0 0"><a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Sleutel aanmaken</a> · <button id="keyDel" class="linkbtn" type="button">Sleutel van dit toestel verwijderen</button></p>
+    </div>
+    <div class="row" id="tempoRow" style="margin-top:12px">
+      <div class="sl" hidden><label for="bpm">Tempo van het stuk</label><input id="bpm" type="range" min="30" max="240" value="100"><b id="bpmV">100</b></div>
+      <label class="sl" for="sig"><span>Maat</span><select id="sig"><option value="4/4">4/4</option></select></label>
+      <button id="reread" type="button" hidden>Foto opnieuw lezen</button>
+    </div>
+    <div class="busy" id="busy" hidden role="status" aria-live="polite"><div class="spin" aria-hidden="true"></div><div><b id="busyT">Bezig…</b><div class="note" id="busyS"></div></div><button id="busyStop" type="button">Stop</button></div>
+    <div class="bar" id="bar"><i id="barI"></i></div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </details>
 
-  <h3>Geluid</h3>
-  <div class="row">
-    <label class="sl" for="src"><span>Klank</span><select id="src"><option value="synth">Noten</option><option value="orig">Originele opname</option></select></label>
-    <button id="export" type="button">MIDI opslaan</button>
-  </div>
-
-  <details id="libBox"><summary>Mijn nummers</summary>
+  <details id="libBox" class="mi"><summary>Mijn nummers</summary>
     <div class="row" style="margin-top:10px">
       <input id="saveName" type="text" placeholder="Naam van het stuk" aria-label="Naam van het stuk">
       <button id="saveBtn" type="button">Bewaar dit stuk</button>
@@ -206,7 +210,15 @@ button.chip.hide{background:transparent;color:var(--muted);border-color:var(--li
     <ul class="lib" id="lib"></ul>
     <p class="note" style="margin-top:8px">Bewaarde nummers staan alleen op dit toestel, in deze browser. Een app van het beginscherm heeft een eigen opslag.</p>
   </details>
-  <details><summary>Experimenteel: noten uit geluid halen</summary>
+
+  <details id="soundBox" class="mi"><summary>Geluid en export</summary>
+    <div class="row" style="margin-top:10px">
+      <label class="sl" for="src"><span>Klank</span><select id="src"><option value="synth">Noten</option><option value="orig">Originele opname</option></select></label>
+      <button id="export" type="button">MIDI opslaan</button>
+    </div>
+  </details>
+
+  <details class="mi"><summary>Experimenteel: noten uit geluid halen</summary>
     <p class="note" style="margin:8px 0" id="expNote">Dit werkt nog niet goed voor drukke muziek: verwacht valse noten. Een video werkt ook: het geluid wordt eruit gehaald. De microfoon wordt nergens gebruikt.</p>
     <label class="note" id="aiRow" hidden style="display:block;margin:6px 0"><input type="checkbox" id="aiOn" checked> Slimme herkenning (AI-model, nauwkeuriger maar trager)</label>
     <div class="row">
@@ -216,7 +228,7 @@ button.chip.hide{background:transparent;color:var(--muted);border-color:var(--li
       <div class="sl"><label for="sens">Gevoeligheid</label><input id="sens" type="range" min="4" max="30" value="10"><b id="sensV">10%</b></div>
     </div>
   </details>
-  <p class="ver"><span id="ver">versie 11</span></p>
+  <p class="ver"><span id="ver">versie 13</span></p>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
@@ -604,7 +616,7 @@ function setNotes(notes,tag,opt){
   opt=opt||{};
   song.notes=notes.sort((a,b)=>a.t0-b.t0||a.p-b.p);song.open=[];
   song.hasBeats=!!opt.beats;if(opt.bpm)song.bpm=opt.bpm;
-  setSig(opt.sig||{num:4,den:4});
+  setSig(opt.sig||{num:4,den:4});syncSpeedUI();
   $('tempoRow').hidden=!song.hasBeats;
   if(song.hasBeats){$('bpm').value=Math.round(song.bpm);$('bpmV').textContent=Math.round(song.bpm);}
   song.dur=notes.length?Math.max(...notes.map(n=>n.t1))+1:8;
@@ -620,6 +632,14 @@ function setSig(sg){
   sel.value=v;
 }
 function parseSig(x){const m=String(x||'').match(/^\s*(\d+)\s*\/\s*(\d+)\s*$/);return m?{num:+m[1],den:+m[2]}:null;}
+function speedFactor(){const v=+$('speed').value;return song.hasBeats?v/Math.max(1,song.bpm):v/100;}
+function showSpeed(){const v=$('speed').value,t=song.hasBeats?v+' BPM':v+'%';$('speedV').textContent=t;$('speedLbl').textContent=song.hasBeats?v+' BPM':t;}
+function syncSpeedUI(){
+  const sp=$('speed');
+  if(song.hasBeats){sp.min=30;sp.max=240;sp.step=1;sp.value=Math.round(Math.max(30,Math.min(240,song.bpm)));}
+  else{sp.min=40;sp.max=120;sp.step=5;sp.value=100;}
+  showSpeed();
+}
 function setTempo(bpm){
   if(loop){const k=song.bpm/bpm;loop={a:loop.a*k,b:loop.b*k};}
   song.bpm=bpm;for(const n of song.notes){if(n.b0!=null){n.t0=n.b0*60/bpm;n.t1=n.b1*60/bpm;}}
@@ -755,7 +775,7 @@ function stopAll(){
   setPlayIcon(false);draw();
 }
 function startPlayback(from){
-  const c=ctx(),orig=$('src').value==='orig'&&song.buf,speed=orig?1:(+$('speed').value/100);
+  const c=ctx(),orig=$('src').value==='orig'&&song.buf,speed=orig?1:speedFactor();
   const lp=(loopOn&&loop)?{a:loop.a,b:loop.b}:null;
   if(lp&&(from>=lp.b-0.05||from<lp.a-0.05))from=lp.a;
   newBus();haltSched();
@@ -866,7 +886,7 @@ function parseScore(text){
   const k=t.lastIndexOf('}');return JSON.parse(t.slice(0,k+1)+']}');
 }
 async function readScore(files){
-  if(readCtl)return;openPanel('menu');
+  if(readCtl)return;openPanel('menu');$('loadBox').open=true;
   if(!aiReady()){showKey(true);return;}
   const ctl=readCtl=new AbortController(),t0=Date.now();let got=false;lastFiles=files;
   $('photo').disabled=true;$('photoBtn').setAttribute('aria-disabled','true');
@@ -1091,7 +1111,7 @@ async function startPractice(){
   if(mode!=='idle'||starting)return;
   if(mt)await micTest();
   if(!song.notes.length){pstatus('Laad eerst een stuk of kies het voorbeeld.',true);return;}
-  const speed=+$('speed').value/100,lp=(loopOn&&loop)?{a:loop.a,b:loop.b}:null;let start=lp?lp.a:view.head;
+  const speed=speedFactor(),lp=(loopOn&&loop)?{a:loop.a,b:loop.b}:null;let start=lp?lp.a:view.head;
   if(!lp&&start>=song.dur-1.5)start=0;
   const targets=song.notes.filter(n=>hmode(n)==='on'&&n.t0>=start-0.01&&(!lp||n.t0<lp.b-0.01));
   if(!targets.length){pstatus(lp?'In het gekozen stuk zijn er geen noten om te oefenen (staat een hand op Dempen of Verbergen?).':'Geen noten om te oefenen. Staan beide handen op Dempen of Verbergen, of is het beginpunt na de laatste noot?',true);return;}
@@ -1262,10 +1282,11 @@ async function loadMidiFile(f){
 function refreshSongSel(){
   const sel=$('songSel'),keep=sel.value;sel.textContent='';
   const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);};
-  add('','Kies een nummer…');DEFAULTS.forEach((d,i)=>add('def:'+i,d.name));add('demo','Voorbeeld: Ode an die Freude');
+  add('add','＋ Nummer uploaden (MIDI of foto)');add('','Kies een nummer…');sel.options[1].hidden=true;sel.options[1].disabled=true;DEFAULTS.forEach((d,i)=>add('def:'+i,d.name));add('demo','Voorbeeld: Ode an die Freude');
   for(const it of (libLoad()||[]))if(!DEFAULTS.some(d=>d.name===it.name))add('id:'+it.id,it.name);
-  sel.value=[...sel.options].some(o=>o.value===keep)?keep:'';
+  sel.value=[...sel.options].some(o=>o.value===keep&&o.value!=='add')?keep:'';
 }
+function syncSongSel(){const t=$('srcTag').textContent,o=[...$('songSel').options].find(x=>x.textContent===t&&x.value&&x.value!=='add');$('songSel').value=o?o.value:'';}
 function openDefault(i){const d=DEFAULTS[i];if(!d)return;const r=normalizeScore(d.data);setNotes(r.notes,d.name,{beats:!r.secs,bpm:r.bpm,sig:r.sig});$('songSel').value='def:'+i;status('„'+d.name+'” staat klaar. Tik op Afspelen.');}
 function openLibSong(it){const r=normalizeScore(it.data);setNotes(r.notes,it.name,{beats:!r.secs,bpm:r.bpm,sig:r.sig});$('saveName').value=it.name;$('songSel').value='id:'+it.id;status('„'+it.name+'” staat klaar.');}
 
@@ -1295,7 +1316,7 @@ $('bpm').addEventListener('input',e=>{$('bpmV').textContent=e.target.value;if(mo
 $('aiOn').addEventListener('change',()=>{if(song.mono&&mode==='idle')analyze();});
 if(!window.claude&&/^https?:/.test(location.protocol))$('aiRow').hidden=false;
 $('sens').addEventListener('input',e=>{$('sensV').textContent=e.target.value+'%';clearTimeout(sensTimer);sensTimer=setTimeout(()=>{if(song.mono&&mode==='idle')analyze();},500);});
-$('speed').addEventListener('input',e=>{$('speedV').textContent=e.target.value+'%';$('speedLbl').textContent=e.target.value+'%';if(mode==='play')startPlayback(view.head);});
+$('speed').addEventListener('input',e=>{showSpeed();if(mode==='play')startPlayback(view.head);});
 $('menuBtn').addEventListener('click',()=>openPanel('menu'));
 $('pracBtn').addEventListener('click',()=>openPanel('prac'));
 $('menuClose').addEventListener('click',closePanels);$('pracClose').addEventListener('click',closePanels);$('scrim').addEventListener('click',closePanels);
@@ -1312,7 +1333,9 @@ $('loopBtn').addEventListener('click',()=>{
 });
 $('stopPrac').addEventListener('click',()=>{if(pr)endPractice(true);toast('');});
 $('songSel').addEventListener('change',e=>{
-  const v=e.target.value;if(!v||mode!=='idle'){if(mode!=='idle')refreshSongSel();return;}
+  const v=e.target.value;
+  if(v==='add'){$('loadBox').open=true;syncSongSel();try{$('loadBox').scrollIntoView({block:'nearest'});}catch(_){}return;}
+  if(!v||mode!=='idle'){if(mode!=='idle')refreshSongSel();return;}
   if(v==='demo'){loadExample();return;}
   if(v.startsWith('def:')){openDefault(+v.slice(4));return;}
   const it=(libLoad()||[]).find(x=>'id:'+x.id===v);if(it)openLibSong(it);
