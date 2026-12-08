@@ -29,6 +29,10 @@
   --accent:#7399ff; --accent-ink:#0b1020; --ok:#3ec982; --bad:#ff6b6b; --warn:#f0b429;
   --roll:#121821; --rollb:#0d1118; --keyw:#d7dde8; --keyb:#10141b; --note:#7399ff; --note2:#4fd1c5; color-scheme:dark}
 *{box-sizing:border-box}
+button,.btn{border-radius:999px!important}
+select,input[type=text]{border-radius:22px;padding-left:16px;padding-right:16px;min-height:44px}
+button.chip,button.ic{border-radius:50%!important}
+details.mi>summary{padding:0 2px}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);margin:0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row>*{min-width:0}
@@ -101,6 +105,7 @@ button.ic.play svg{width:26px;height:26px}
 button.ic small{position:absolute;bottom:2px;left:0;right:0;text-align:center;font:600 9.5px var(--f-body);color:var(--muted)}
 button.ic.active small{color:var(--accent-ink)}
 button.pillbtn{height:42px;min-height:42px;padding:0 16px;border-radius:21px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--ink);font:700 14px var(--f-head);font-variant-numeric:tabular-nums;white-space:nowrap;justify-content:center;margin:0}
+button#speedBtn{margin-right:18px}button#loopBtn{margin-left:18px}
 button.pillbtn.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 button.chip{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;justify-content:center;border:2px solid var(--c);background:var(--c);color:#fff;position:relative}
 button.chip svg{width:28px;height:28px}
@@ -115,6 +120,11 @@ button.chip.hide{background:transparent;color:var(--muted);border-color:var(--li
 .pop{position:absolute;z-index:7;top:calc(66px + env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px));width:min(640px,94vw);padding:18px 20px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .pop[hidden]{display:none}
 .pl2{margin:12px 0 0}.pl2>.note{display:block;margin-bottom:6px}.sw{display:flex;flex-wrap:wrap;gap:10px}.sw button{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid var(--line)}.sw button.on{outline:3px solid var(--ink);outline-offset:2px}
+details.cr_old{border-top:1px solid var(--line);margin:0;padding:0}details.cr>summary{display:flex;align-items:center;gap:10px;min-height:48px;list-style:none;cursor:pointer;font:500 15px var(--f-body)}
+details.cr>summary::-webkit-details-marker{display:none}details.cr .cl{flex:1}details.cr .dot{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);flex:none}details.cr code{font:600 13px ui-monospace,Menlo,monospace;min-width:70px;text-align:right}
+details.cr .cb{padding:4px 0 14px}details.cr .cb .top2{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+details.cr .rgb{display:grid;grid-template-columns:18px 1fr 34px;align-items:center;gap:8px}details.cr .rgb input[type=range]{width:100%;height:36px;margin:0}details.cr .rgb span:last-child{font:600 12px ui-monospace,monospace;text-align:right}
+.cp3{display:flex;gap:22px}.cp3 label{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--muted)}.cp3 input[type=color]{width:56px;height:56px;padding:0;border:2px solid var(--line);border-radius:50%;background:none;cursor:pointer;overflow:hidden}.cp3 input[type=color]::-webkit-color-swatch-wrapper{padding:0}.cp3 input[type=color]::-webkit-color-swatch{border:none;border-radius:50%}.cp3 input[type=color]::-moz-color-swatch{border:none;border-radius:50%}
 .cp{display:flex;gap:10px;align-items:center;margin-top:8px}.cp input[type=color]{width:52px;height:40px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}.cp input[type=text]{width:110px;font:600 15px ui-monospace,Menlo,monospace;text-transform:uppercase}
 input.wide{width:100%;height:40px;accent-color:var(--accent)}
 .presets{display:flex;flex-wrap:wrap;gap:8px}.presets .pr{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;min-height:40px;border-radius:20px}.presets .pr i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:-2px;border:1px solid var(--line)}.presets .pr s{text-decoration:none;opacity:.6;padding-left:4px}
@@ -146,7 +156,7 @@ details.mi>summary::after{content:'›';font-size:22px;color:var(--muted);transi
 details.mi[open]>summary::after{transform:rotate(90deg)}
 details.mi>summary::-webkit-details-marker{display:none}
 .songsel{margin-bottom:14px}
-@media (max-width:560px){.bar1{gap:5px}button.chip{width:40px;height:40px;min-height:40px}button.chip svg{width:24px;height:24px}button.pillbtn{padding:0 9px;font-size:12.5px}.title{display:none}.bar1{gap:0}button.ic{width:40px}button.ic.play{width:48px}button.chip{width:32px;height:32px;min-height:32px}}
+@media (max-width:560px){.bar1{gap:5px}button#speedBtn{margin-right:8px}button#loopBtn{margin-left:8px}button.chip{width:40px;height:40px;min-height:40px}button.chip svg{width:24px;height:24px}button.pillbtn{padding:0 9px;font-size:12.5px}.title{display:none}.bar1{gap:0}button.ic{width:40px}button.ic.play{width:48px}button.chip{width:32px;height:32px;min-height:32px}}
 @media (prefers-reduced-motion:reduce){.panel{transition:none}}
 </style>
 
@@ -162,9 +172,9 @@ details.mi>summary::-webkit-details-marker{display:none}
       <button class="ic" id="toStart" type="button" aria-label="Naar het begin" title="Naar het begin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M19 5 9 12l10 7z" fill="currentColor"/></svg></button>
       <button class="ic play" id="play" type="button" aria-label="Afspelen" title="Afspelen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></button>
       <span class="sp"></span>
+      <button class="pillbtn" id="speedBtn" type="button" aria-label="Tempo en zoom" title="Tempo en zoom: tik om het tempo aan te passen"><span id="speedLbl">120 BPM</span></button>
       <button class="chip L" id="chipL" type="button" aria-label="Linkerhand" title="Linkerhand: tik om te wisselen tussen aan, gedempt en verborgen"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" transform="translate(24 0) scale(-1 1)"><path d="M8.6 11.5V6M11.8 11.5V4M15 11.5V5M18 12V8" stroke-width="2.6"/><path d="M7.2 12.5h11.4v2.2a5.3 5.3 0 0 1-5.3 5.3h-.8a5.3 5.3 0 0 1-5.3-5.3z" stroke-width="1.6"/><path d="M7.6 14.2 4.4 10.8" stroke-width="2.6"/></g></svg></button>
       <button class="chip R" id="chipR" type="button" aria-label="Rechterhand" title="Rechterhand: tik om te wisselen tussen aan, gedempt en verborgen"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" ><path d="M8.6 11.5V6M11.8 11.5V4M15 11.5V5M18 12V8" stroke-width="2.6"/><path d="M7.2 12.5h11.4v2.2a5.3 5.3 0 0 1-5.3 5.3h-.8a5.3 5.3 0 0 1-5.3-5.3z" stroke-width="1.6"/><path d="M7.6 14.2 4.4 10.8" stroke-width="2.6"/></g></svg></button>
-      <button class="pillbtn" id="speedBtn" type="button" aria-label="Tempo en zoom" title="Tempo en zoom: tik om het tempo aan te passen"><span id="speedLbl">120 BPM</span></button>
       <button class="ic" id="loopBtn" type="button" aria-label="Stuk herhalen" title="Stuk herhalen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
       <button class="ic" id="pracBtn" type="button" hidden aria-label="Oefenen" title="Oefenen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></button>
     </div>
@@ -253,17 +263,15 @@ details.mi>summary::-webkit-details-marker{display:none}
   </details>
   </div>
   <details id="colBox" class="mi"><summary>Kleuren</summary>
-    <div class="pl2"><span class="note">Thema</span><div class="seg" id="thSeg"><button type="button" data-m="auto">Auto</button><button type="button" data-m="light">Licht</button><button type="button" data-m="dark">Donker</button></div></div>
-    <div class="pl2"><label class="note" for="thLight" style="display:flex;justify-content:space-between">Lichtheid achtergrond <b id="thLightV">auto</b></label><input id="thLight" type="range" min="0" max="100" value="50" class="wide"></div>
-    <div class="pl2"><span class="note">Accent (knoppen)</span><div class="sw" id="swAccent"></div><div class="cp"><input type="color" id="cpAccent" aria-label="Accentkleur"><input type="text" id="hxAccent" maxlength="7" spellcheck="false" autocapitalize="off" aria-label="Kleurcode accent"></div></div>
-    <div class="pl2"><span class="note">Rechterhand</span><div class="sw" id="swR"></div><div class="cp"><input type="color" id="cpR" aria-label="Kleur rechterhand"><input type="text" id="hxR" maxlength="7" spellcheck="false" autocapitalize="off" aria-label="Kleurcode rechterhand"></div></div>
-    <div class="pl2"><span class="note">Linkerhand</span><div class="sw" id="swL"></div><div class="cp"><input type="color" id="cpL" aria-label="Kleur linkerhand"><input type="text" id="hxL" maxlength="7" spellcheck="false" autocapitalize="off" aria-label="Kleurcode linkerhand"></div></div>
-    <p class="note" id="thCode" style="margin:12px 0 0;user-select:text;-webkit-user-select:text;font-family:ui-monospace,Menlo,monospace;font-size:12px"></p>
+    <div class="pl2"><span class="note">Basis</span><div class="seg" id="thSeg"><button type="button" data-m="auto">Auto</button><button type="button" data-m="light">Licht</button><button type="button" data-m="dark">Donker</button></div></div>
+    <div class="pl2"><label class="note" for="thLight" style="display:flex;justify-content:space-between">Lichtheid achtergrond (0 tot 100) <b id="thLightV">auto</b></label><input id="thLight" type="range" min="0" max="100" value="50" class="wide"></div>
+    <div class="pl2"><span class="note">Kleuren</span>
+      <div class="cp3"><label><input type="color" id="cpAccent" aria-label="Accentkleur"><span>Accent</span></label><label><input type="color" id="cpR" aria-label="Kleur rechterhand"><span>Rechts</span></label><label><input type="color" id="cpL" aria-label="Kleur linkerhand"><span>Links</span></label></div></div>
     <div class="pl2"><span class="note">Presets</span><div class="presets" id="presets"></div>
       <div class="row" style="margin-top:8px"><input id="presetName" type="text" placeholder="Naam van je preset" aria-label="Naam van je preset" maxlength="30"><button type="button" id="presetSave">Bewaar</button></div></div>
     <button type="button" id="thReset" class="linkbtn">Standaardkleuren</button>
   </details>
-  <p class="ver"><span id="ver">versie 20</span></p>
+  <p class="ver"><span id="ver">versie 22</span></p>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
@@ -836,7 +844,7 @@ function stopAll(){
 }
 function clickAt(w,accent){const c=ctx(),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=accent?1500:1000;g.gain.setValueAtTime(0.0001,w);g.gain.exponentialRampToValueAtTime(accent?0.5:0.32,w+0.003);g.gain.exponentialRampToValueAtTime(0.0001,w+0.06);o.connect(g);g.connect(bus);o.start(w);o.stop(w+0.08);}
 function startPlayback(from,countIn){
-  const c=ctx(),orig=$('src').value==='orig'&&song.buf,speed=orig?1:speedFactor();
+  const c=ctx(),orig=$('src').value==='orig'&&song.buf;let speed=orig?1:speedFactor();
   const lp=(loopOn&&loop)?{a:loop.a,b:loop.b}:null;
   if(lp&&(from>=lp.b-0.05||from<lp.a-0.05))from=lp.a;
   newBus();haltSched();lookUntil=0;lookRet=false;
@@ -851,8 +859,9 @@ function startPlayback(from,countIn){
     let base=t0,cur=from;const wallOf=st=>base+(st-cur)/speed;
     const firstIdx=a=>{const i=song.notes.findIndex(n=>n.t1>a);return i<0?song.notes.length:i;};
     pl.idx=firstIdx(from);
+    pl.retime=()=>{const now=c.currentTime;if(now<t0)return false;const t=pl.curT!=null?pl.curT:cur,ns=speedFactor();base=now;cur=t;speed=ns;pl.speed=ns;pl.segs.push({w:now,s:t});if(pl.segs.length>6)pl.segs.shift();return true;};
     pl.timer=setInterval(()=>{
-      if(!pl)return;const ahead=c.currentTime+0.6;
+      if(!pl)return;const ahead=c.currentTime+0.3;
       for(let guard=0;guard<500;guard++){
         const n=song.notes[pl.idx];
         if(n&&n.t1<=cur){pl.idx++;continue;}
@@ -1395,7 +1404,8 @@ $('bpm').addEventListener('input',e=>{$('bpmV').textContent=e.target.value;if(mo
 $('aiOn').addEventListener('change',()=>{if(song.mono&&mode==='idle')analyze();});
 if(!window.claude&&/^https?:/.test(location.protocol))$('aiRow').hidden=false;
 $('sens').addEventListener('input',e=>{$('sensV').textContent=e.target.value+'%';clearTimeout(sensTimer);sensTimer=setTimeout(()=>{if(song.mono&&mode==='idle')analyze();},500);});
-$('speed').addEventListener('input',e=>{showSpeed();if(mode==='play')startPlayback(view.head);});
+$('speed').addEventListener('input',e=>{showSpeed();
+  if(mode==='play'&&pl&&!pl.orig){if(pl.retime&&pl.retime())return;if(pl.cin&&pl.from!=null){clearTimeout(window.__rt);window.__rt=setTimeout(()=>{if(mode==='play')startPlayback(pl?pl.from:view.head,true);},120);}}});
 $('menuBtn').addEventListener('click',()=>openPanel('menu'));
 $('pracBtn').addEventListener('click',()=>openPanel('prac'));
 $('menuClose').addEventListener('click',closePanels);$('pracClose').addEventListener('click',closePanels);$('scrim').addEventListener('click',closePanels);
@@ -1467,76 +1477,68 @@ for(const ev of ['pointerdown','pointermove','keydown','touchstart'])addEventLis
 setInterval(()=>{const busy=mode==='play'||mode==='count'||mode==='practice';$('uiTop').classList.toggle('dim',busy&&Date.now()-lastAct>3500&&!panelOpen()&&$('popSpeed').hidden&&$('popLoop').hidden);},700);
 
 /* ---------- kleuren ---------- */
-const PAL={blauw:['#7399ff','#2457d6'],groen:['#3ec982','#17884a'],teal:['#4fd1c5','#0e8f86'],paars:['#b794f6','#7a45d6'],roze:['#ff7eb6','#d6336c'],oranje:['#ffa94d','#d9730d'],geel:['#f5d142','#b58900'],rood:['#ff6b6b','#d23b3b'],grijs:['#e8ecf2','#445066']};
 const THK='pianonoten.theme',PRK='pianonoten.presets',HEX=/^#[0-9a-f]{6}$/i;
-let TH={mode:'auto',accent:null,L:null,R:null,light:null},UP=[];
-try{Object.assign(TH,JSON.parse(localStorage.getItem(THK)||'{}'));UP=JSON.parse(localStorage.getItem(PRK)||'[]')||[];}catch(e){}
-for(const k of ['accent','L','R'])if(TH[k]&&!HEX.test(TH[k]))TH[k]=PAL[TH[k]]?PAL[TH[k]][1]:null;
+const SLOTS=[['--accent','cpAccent'],['--note','cpR'],['--note2','cpL']];
+const SURF=['--bg','--surface','--ink','--muted','--line','--roll','--rollb','--keyw','--keyb'];
+const DEFC={'--accent':'#ffa94d','--note':'#fecb3e','--note2':'#d38301'};
+const DEFTH=()=>({mode:'dark',light:4,c:Object.assign({},DEFC)});
+let TH=DEFTH(),UP=[];
+try{const raw=localStorage.getItem(THK);if(raw){const t=JSON.parse(raw);TH={mode:t.mode||'auto',light:t.light!=null?t.light:null,c:t.c||{}};
+  const OLD={accent:'--accent',R:'--note',L:'--note2'},PN={blauw:'#2457d6',groen:'#17884a',teal:'#0e8f86',paars:'#7a45d6',roze:'#d6336c',oranje:'#d9730d',geel:'#b58900',rood:'#d23b3b',grijs:'#445066'};
+  for(const k in OLD)if(t[k]){const v=HEX.test(t[k])?t[k]:PN[t[k]];if(v)TH.c[OLD[k]]=v;}}
+  UP=(JSON.parse(localStorage.getItem(PRK)||'[]')||[]).map(p=>{if(!p.c){p.c={};for(const [k,v] of [['accent','--accent'],['R','--note'],['L','--note2']])if(HEX.test(p[k]||''))p.c[v]=p[k];}return p;});}catch(e){}
 const BUILTIN=[
- {n:'Standaard',mode:'auto',accent:null,R:null,L:null,light:null},
- {n:'Zonsondergang',light:12,accent:'#ffa94d',R:'#ff7eb6',L:'#f5d142'},
- {n:'Oceaan',light:10,accent:'#4fd1c5',R:'#7399ff',L:'#b794f6'},
- {n:'Neon',light:4,accent:'#3ec982',R:'#ff7eb6',L:'#f5d142'},
- {n:'Papier',light:97,accent:'#2457d6',R:'#2457d6',L:'#0e8f86'},
- {n:'Warm licht',light:92,accent:'#d9730d',R:'#d6336c',L:'#17884a'}];
+ {n:'Standaard',mode:'dark',light:4,c:Object.assign({},DEFC)},
+ {n:'Klassiek (auto)',mode:'auto',light:null,c:{}},
+ {n:'Zonsondergang',mode:'dark',light:12,c:{'--accent':'#ffa94d','--note':'#ff7eb6','--note2':'#f5d142'}},
+ {n:'Oceaan',mode:'dark',light:10,c:{'--accent':'#4fd1c5','--note':'#7399ff','--note2':'#b794f6'}},
+ {n:'Neon',mode:'dark',light:4,c:{'--accent':'#3ec982','--note':'#ff7eb6','--note2':'#f5d142'}},
+ {n:'Papier',mode:'light',light:97,c:{'--accent':'#2457d6','--note':'#2457d6','--note2':'#0e8f86'}},
+ {n:'Warm licht',mode:'light',light:92,c:{'--accent':'#d9730d','--note':'#d6336c','--note2':'#17884a'}}];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hsl=(l,sat=18,h=215)=>'hsl('+h+','+sat+'%,'+clamp(l,0,100)+'%)';
+const _cv=document.createElement('canvas').getContext('2d');
+function toHex(v){if(!v)return '#000000';if(HEX.test(v))return v.toLowerCase();try{_cv.fillStyle='#000';_cv.fillStyle=v;const r=_cv.fillStyle;if(HEX.test(r))return r.toLowerCase();const m=r.match(/\d+/g);if(m)return '#'+m.slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join('');}catch(e){}return '#000000';}
 function inkFor(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#0b1020':'#ffffff';}
-const SURF=['--bg','--surface','--ink','--muted','--line','--roll','--rollb','--keyw','--keyb'];
 function isDarkNow(){if(TH.light!=null)return TH.light<50;return TH.mode==='dark'||(TH.mode==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);}
+function persist(){try{localStorage.setItem(THK,JSON.stringify(TH));}catch(e){}}
 function applyTheme(){
   const r=document.documentElement,st=r.style,custom=TH.light!=null;
   if(custom)r.setAttribute('data-theme',TH.light<50?'dark':'light');else if(TH.mode==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',TH.mode);
+  for(const v of SURF.concat(['--accent','--accent-ink','--note','--note2']))st.removeProperty(v);
   if(custom){const Lv=TH.light,d=Lv<50;
     st.setProperty('--bg',hsl(Lv));st.setProperty('--surface',hsl(Lv+(d?5:-3)));st.setProperty('--line',hsl(Lv+(d?13:-11)));
     st.setProperty('--roll',hsl(Lv+(d?2:-2)));st.setProperty('--rollb',hsl(Lv+(d?-2:-5)));
     st.setProperty('--ink',d?'#e8ecf2':'#1a2030');st.setProperty('--muted',d?'#98a2b3':'#5a6578');
-    st.setProperty('--keyw',d?'#d7dde8':'#fbfcfe');st.setProperty('--keyb',d?'#10141b':'#232a36');
-  }else for(const k of SURF)st.removeProperty(k);
-  const set=(k,v)=>{if(v&&HEX.test(v))st.setProperty(k,v);else st.removeProperty(k);};
-  set('--accent',TH.accent);set('--note',TH.R);set('--note2',TH.L);
-  if(TH.accent&&HEX.test(TH.accent))st.setProperty('--accent-ink',inkFor(TH.accent));else st.removeProperty('--accent-ink');
-  const cs=getComputedStyle(r),cur={accent:cs.getPropertyValue('--accent').trim(),R:cs.getPropertyValue('--note').trim(),L:cs.getPropertyValue('--note2').trim()};
-  for(const [k,id] of [['accent','Accent'],['R','R'],['L','L']]){
-    const v=HEX.test(cur[k])?cur[k].toLowerCase():'#000000';
-    const cp=$('cp'+id),hx=$('hx'+id);if(cp.value!==v)cp.value=v;if(document.activeElement!==hx)hx.value=v.toUpperCase();
-  }
-  $('thCode').textContent='Accent '+cur.accent.toUpperCase()+' · Rechts '+cur.R.toUpperCase()+' · Links '+cur.L.toUpperCase()+' · Lichtheid '+(TH.light!=null?TH.light:(isDarkNow()?'donker':'licht')+' (auto)');
+    st.setProperty('--keyw',d?'#d7dde8':'#fbfcfe');st.setProperty('--keyb',d?'#10141b':'#232a36');}
+  for(const [v] of SLOTS)if(TH.c[v]&&HEX.test(TH.c[v]))st.setProperty(v,TH.c[v]);
+  if(TH.c['--accent'])st.setProperty('--accent-ink',inkFor(TH.c['--accent']));
+  const cs=getComputedStyle(r);
+  for(const [v,id] of SLOTS){const hex=toHex(cs.getPropertyValue(v).trim()),el=$(id);if(el&&el.value!==hex)el.value=hex;}
   $('thLight').value=TH.light!=null?TH.light:(isDarkNow()?12:97);$('thLightV').textContent=TH.light!=null?String(TH.light):'auto';
   document.querySelectorAll('#thSeg button').forEach(b=>b.classList.toggle('on',TH.light==null&&b.dataset.m===TH.mode));
-  const d=isDarkNow()?0:1;
-  document.querySelectorAll('.sw button').forEach(b=>{b.style.background=PAL[b.dataset.c][d];});
   try{draw();}catch(e){}
 }
-function saveTheme(){try{localStorage.setItem(THK,JSON.stringify(TH));}catch(e){}applyTheme();}
-const KEYS=[['swAccent','accent','Accent'],['swR','R','R'],['swL','L','L']];
-for(const [sw,key,id] of KEYS){
-  const box=$(sw);for(const k of Object.keys(PAL)){const b=document.createElement('button');b.type='button';b.dataset.c=k;b.title=k;b.setAttribute('aria-label',k);
-    b.addEventListener('click',()=>{TH[key]=PAL[k][isDarkNow()?0:1];saveTheme();});box.append(b);}
-  $('cp'+id).addEventListener('input',e=>{TH[key]=e.target.value;try{localStorage.setItem(THK,JSON.stringify(TH));}catch(_){}applyTheme();});
-  $('hx'+id).addEventListener('input',e=>{let v=e.target.value.trim();if(v&&v[0]!=='#')v='#'+v;if(HEX.test(v)){TH[key]=v.toLowerCase();try{localStorage.setItem(THK,JSON.stringify(TH));}catch(_){}applyTheme();}});
-  $('hx'+id).addEventListener('blur',()=>applyTheme());
-}
-document.querySelectorAll('#thSeg button').forEach(b=>b.addEventListener('click',()=>{TH.mode=b.dataset.m;TH.light=null;saveTheme();}));
-$('thLight').addEventListener('input',e=>{TH.light=+e.target.value;try{localStorage.setItem(THK,JSON.stringify(TH));}catch(_){}applyTheme();});
-$('thReset').addEventListener('click',()=>{TH={mode:'auto',accent:null,L:null,R:null,light:null};saveTheme();});
-function preview(p){const f=(v,d)=>HEX.test(v||'')?v:d;return [f(p.accent,'#7399ff'),f(p.R,'#7399ff'),f(p.L,'#4fd1c5')];}
+for(const [v,id] of SLOTS)$(id).addEventListener('input',e=>{TH.c[v]=e.target.value.toLowerCase();persist();applyTheme();});
+document.querySelectorAll('#thSeg button').forEach(b=>b.addEventListener('click',()=>{TH.mode=b.dataset.m;TH.light=null;persist();applyTheme();}));
+$('thLight').addEventListener('input',e=>{TH.light=+e.target.value;persist();applyTheme();});
+$('thReset').addEventListener('click',()=>{TH=DEFTH();persist();applyTheme();});
 function renderPresets(){
   const box=$('presets');box.textContent='';
   const mk=(p,user,idx)=>{const b=document.createElement('button');b.type='button';b.className='pr';
-    for(const c of preview(p)){const i=document.createElement('i');i.style.background=c;b.append(i);}
+    for(const k of ['--accent','--note','--note2']){const i=document.createElement('i');i.style.background=HEX.test(p.c[k]||'')?p.c[k]:({'--accent':'#7399ff','--note':'#7399ff','--note2':'#4fd1c5'})[k];b.append(i);}
     b.append(document.createTextNode(p.n));
     b.addEventListener('click',e=>{if(e.target.tagName==='S'){UP.splice(idx,1);try{localStorage.setItem(PRK,JSON.stringify(UP));}catch(_){}renderPresets();return;}
-      TH={mode:p.mode||'auto',accent:p.accent||null,R:p.R||null,L:p.L||null,light:p.light!=null?p.light:null};saveTheme();});
+      TH={mode:p.mode||'auto',light:p.light!=null?p.light:null,c:Object.assign({},p.c)};persist();applyTheme();});
     if(user){const x=document.createElement('s');x.textContent='✕';x.title='Verwijder preset';b.append(x);}
     box.append(b);};
   BUILTIN.forEach(p=>mk(p,false));UP.forEach((p,i)=>mk(p,true,i));
 }
 $('presetSave').addEventListener('click',()=>{const n=($('presetName').value||'').trim().slice(0,30)||('Mijn preset '+(UP.length+1));
-  const p={n,mode:TH.mode,accent:TH.accent,R:TH.R,L:TH.L,light:TH.light};
-  if(!p.accent){const cs=getComputedStyle(document.documentElement);p.accent=cs.getPropertyValue('--accent').trim();p.R=p.R||cs.getPropertyValue('--note').trim();p.L=p.L||cs.getPropertyValue('--note2').trim();}
+  const cs=getComputedStyle(document.documentElement),c={};for(const [v] of SLOTS)c[v]=toHex(cs.getPropertyValue(v).trim());
+  const p={n,mode:TH.mode,light:TH.light,c};
   const i=UP.findIndex(x=>x.n===n);if(i>=0)UP[i]=p;else UP.push(p);
-  try{localStorage.setItem(PRK,JSON.stringify(UP));}catch(e){}$('presetName').value='';renderPresets();});
+  try{localStorage.setItem(PRK,JSON.stringify(UP));}catch(e){}$('presetName').value='';renderPresets();toast('Preset „'+n+'” bewaard',false,2000);});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 renderPresets();applyTheme();
 syncChips();
