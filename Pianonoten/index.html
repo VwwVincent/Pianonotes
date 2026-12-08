@@ -112,6 +112,7 @@ button.chip.hide{background:transparent;color:var(--muted);border-color:var(--li
 .toast[hidden]{display:none}.toast.err{color:var(--bad);border-color:var(--bad)}.toast button{pointer-events:auto}
 .pop{position:absolute;z-index:7;top:calc(66px + env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px));width:min(320px,92vw);padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .pop[hidden]{display:none}
+.seg{display:flex;gap:6px}.seg button{flex:1;height:36px;min-height:36px;border-radius:18px;font:600 14px var(--f-head)}.seg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .pop .sl{justify-content:space-between;width:100%}.pop .sl input{flex:1;width:auto}
 .pop label.pl{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;font-size:13px;color:var(--muted)}
 .pop label.pl:last-child{margin-bottom:0}.pop label.pl span{display:flex;justify-content:space-between}.pop label.pl b{color:var(--ink)}
@@ -161,6 +162,7 @@ details.mi>summary::-webkit-details-marker{display:none}
 
   <div class="pop" id="popSpeed" hidden>
     <label class="pl" for="speed"><span>Tempo <b id="speedV">100 BPM</b></span><input id="speed" type="range" min="40" max="120" value="100" step="5"></label>
+    <div class="pl" id="snapRow"><span>Herhalen op <b id="snapLbl">maat</b></span><div class="seg"><button type="button" id="snapBar" class="on">Maat</button><button type="button" id="snapBeat">Tel</button></div></div>
     <label class="pl" for="zoom"><span>Zoom <b>noten per scherm</b></span><input id="zoom" type="range" min="2" max="12" value="4"></label>
   </div>
  </div>
@@ -234,7 +236,7 @@ details.mi>summary::-webkit-details-marker{display:none}
     </div>
   </details>
   </div>
-  <p class="ver"><span id="ver">versie 16</span></p>
+  <p class="ver"><span id="ver">versie 17</span></p>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
@@ -704,6 +706,12 @@ function draw(){
     if(dash){g.strokeStyle=color;g.lineWidth=1.6;g.setLineDash([4,3]);g.strokeRect(x+.5,y+.5,w-1,h-1);g.setLineDash([]);}
     else{g.fillStyle=color;g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,3);else g.rect(x,y,w,h);g.fill();}
     g.globalAlpha=1;
+    if(label&&!dash&&n.t0<=view.head+0.001&&n.t1>=view.head){
+      const age=Math.max(0,(view.head-n.t0)/Math.max(0.2,(pl&&pl.speed)||1)),pu=Math.exp(-age*7),br=0.5+0.5*Math.sin(now/140),e=2+5*pu+1.5*br;
+      g.save();g.shadowColor=color;g.shadowBlur=10+16*pu;g.globalAlpha=0.55+0.35*pu;g.fillStyle=color;g.beginPath();
+      if(g.roundRect)g.roundRect(x-e,y-e*0.6,w+2*e,h+e*1.2,5);else g.rect(x-e,y-e*0.6,w+2*e,h+e*1.2);g.fill();g.restore();
+      g.globalAlpha=1;g.strokeStyle='#fff';g.lineWidth=1.5+1.5*pu;g.beginPath();if(g.roundRect)g.roundRect(x-e,y-e*0.6,w+2*e,h+e*1.2,5);else g.rect(x-e,y-e*0.6,w+2*e,h+e*1.2);g.stroke();
+    }
     if(label&&w>=15&&h>=15){g.fillStyle='#fff';g.font='600 10px Inter, sans-serif';g.textBaseline='bottom';g.textAlign='center';g.fillText(nm(n.p).replace(/\d/,''),x+w/2,bot-3);g.textAlign='left';}
   };
   const active=new Map();
@@ -780,7 +788,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
 /* ---------- afspelen ---------- */
 let pl=null,starting=false,startedAt=0,scrubbing=false;
 function haltSched(){
-  if(pl){clearInterval(pl.timer);cancelAnimationFrame(pl.raf);try{pl.src&&pl.src.stop();}catch(e){}pl=null;}
+  if(pl){clearInterval(pl.timer);clearInterval(pl.guard);cancelAnimationFrame(pl.raf);try{pl.src&&pl.src.stop();}catch(e){}pl=null;}
 }
 function stopAll(){
   haltSched();if(mode==='play')mode='idle';
@@ -825,8 +833,9 @@ function startPlayback(from,countIn){
     if(!pl)return;let t;
     if(pl.orig){t=(c.currentTime-t0)+from;if(lp&&t>=lp.b)t=lp.a+((t-lp.a)%(lp.b-lp.a));}
     else{let sg=pl.segs[0];for(const x of pl.segs)if(x.w<=c.currentTime)sg=x;t=sg.s+(c.currentTime-sg.w)*speed;}
-    t=Math.max(t,from);view.head=t;draw();if(!scrubbing)$('scrub').value=Math.min(t,+$('scrub').max);pl.raf=requestAnimationFrame(loopFn);
+    t=Math.max(t,from);view.head=t;pl.raf=requestAnimationFrame(loopFn);pl.lastF=performance.now();try{draw();}catch(e){}if(!scrubbing)$('scrub').value=Math.min(t,+$('scrub').max);
   };loopFn();
+  const my=pl;my.guard=setInterval(()=>{if(pl!==my){clearInterval(my.guard);return;}if(performance.now()-(my.lastF||0)>250){cancelAnimationFrame(my.raf);loopFn();}},250);
 }
 function seek(t){
   view.head=Math.max(0,Math.min(song.dur,t));
@@ -1221,10 +1230,14 @@ function exportMidi(){
 
 /* ---------- stuk herhalen ---------- */
 function barSecs(){return song.hasBeats?song.sig.num*(4/song.sig.den)*60/song.bpm:0;}
-function snapT(t){const b=barSecs();return Math.max(0,b?Math.round(t/b)*b:Math.round(t*2)/2);}
+let snapUnit='bar';
+function beatSecs(){return song.hasBeats?(4/song.sig.den)*60/song.bpm:0.5;}
+function unitSecs(){return snapUnit==='beat'?beatSecs():(barSecs()||2);}
+function snapT(t){const u=snapUnit==='beat'?beatSecs():(barSecs()||0.5);return Math.max(0,Math.round(t/u)*u);}
+function setSnap(u){snapUnit=u;$('snapBar').classList.toggle('on',u==='bar');$('snapBeat').classList.toggle('on',u==='beat');$('snapLbl').textContent=u==='bar'?'maat':'tel';toast(u==='bar'?'Herhalen op maat':'Herhalen op tel',false,2000);}
 function setLoop(a,b){
-  if(!(b>a)){const bs=barSecs()||2;b=a+bs;}
-  b=Math.min(b,song.dur);if(b-a<0.3)a=Math.max(0,b-0.5);
+  if(!(b>a)){b=a+unitSecs();}
+  b=Math.min(b,song.dur);if(b-a<0.1)a=Math.max(0,b-unitSecs());
   loop={a,b};loopOn=true;selMode=false;selTap=null;updateLoopUI();draw();
   if(mode==='play')startPlayback(Math.min(Math.max(view.head,a),b-0.01));
 }
@@ -1243,7 +1256,11 @@ const HLAB={on:'aan',mute:'gedempt: zichtbaar, geen geluid',hide:'verborgen'};
 function syncChips(){for(const h of ['L','R']){const b=$('chip'+h);b.classList.toggle('mute',handMode[h]==='mute');b.classList.toggle('hide',handMode[h]==='hide');}}
 function cycleHand(h){handMode[h]=handMode[h]==='on'?'mute':handMode[h]==='mute'?'hide':'on';syncChips();toast((h==='L'?'Linkerhand':'Rechterhand')+': '+HLAB[handMode[h]],false,2600);draw();}
 function loopLabel(){
-  if(!loop)return '';const bs=barSecs();
+  if(!loop)return '';const bs=barSecs(),bt=beatSecs();
+  const near=(x,u)=>Math.abs(x/u-Math.round(x/u))<0.02;
+  if(bs&&!(near(loop.a,bs)&&near(loop.b,bs))&&song.hasBeats){
+    const n=song.sig.num,i=Math.round(loop.a/bt),j=Math.max(i,Math.round(loop.b/bt)-1);
+    return 'maat '+(Math.floor(i/n)+1)+' tel '+(i%n+1)+' t/m maat '+(Math.floor(j/n)+1)+' tel '+(j%n+1);}
   if(bs){const f=Math.floor(loop.a/bs+1e-6)+1,t=Math.max(f,Math.ceil(loop.b/bs-1e-6));return f===t?'maat '+f:'maat '+f+' t/m '+t;}
   return fmt(loop.a)+' tot '+fmt(loop.b);
 }
@@ -1360,6 +1377,7 @@ $('songSel').addEventListener('change',e=>{
   const it=(libLoad()||[]).find(x=>'id:'+x.id===v);if(it)openLibSong(it);
 });
 
+$('snapBar').addEventListener('click',()=>setSnap('bar'));$('snapBeat').addEventListener('click',()=>setSnap('beat'));
 $('zoom').addEventListener('input',e=>{view.span=+e.target.value;draw();});
 $('scrub').addEventListener('pointerdown',()=>{scrubbing=true;});
 addEventListener('pointerup',()=>{scrubbing=false;});addEventListener('pointercancel',()=>{scrubbing=false;});
@@ -1388,14 +1406,16 @@ cv.addEventListener('pointerdown',e=>{
   cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';
 });
 cv.addEventListener('pointermove',e=>{
-  if(dragH){const r=cv.getBoundingClientRect(),y=e.clientY-r.top,t=snapT(view.head+(L.rollH-y)/L.pps),bs=barSecs()||1;
+  if(dragH){const r=cv.getBoundingClientRect(),y=e.clientY-r.top,t=snapT(view.head+(L.rollH-y)/L.pps),bs=unitSecs();
     if(dragH.k==='a')loop.a=Math.max(0,Math.min(t,loop.b-bs));else loop.b=Math.min(song.dur,Math.max(t,loop.a+bs));draw();return;}
   if(selTmp){const r=cv.getBoundingClientRect(),y=e.clientY-r.top,t=snapT(view.head+(L.rollH-y)/L.pps);selTmp.a=Math.min(selTmp.from,t);selTmp.b=Math.max(selTmp.from,t);draw();return;}
   if(!drag)return;const dy=e.clientY-drag.y;drag.y=e.clientY;view.head=Math.max(0,Math.min(song.dur,view.head+dy/L.pps));syncScrub();draw();});
 const endSel=()=>{if(!selTmp)return false;const s=selTmp;selTmp=null;selMode=false;
-  const bs=barSecs()||1,a=s.a,b=s.b>s.a+0.2?s.b:s.a+bs;setLoop(a,b);return true;};
+  const bs=unitSecs(),a=s.a,b=s.b>s.a+bs*0.4?s.b:s.a+bs;setLoop(a,b);toast('Herhalen: '+loopLabel(),false,3000);return true;};
 const endDrag=()=>{if(dragH){dragH=null;updateLoopUI();if(mode==='play')startPlayback(Math.min(Math.max(view.head,loop.a),loop.b-0.01));return;}if(endSel())return;if(drag&&drag.play&&mode==='play')startPlayback(view.head);drag=null;cv.style.cursor='grab';};
-cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);cv.addEventListener('lostpointercapture',endDrag);
+// vangnet: staat de speler 'aan' maar loopt er niets (bv. na scrollen tijdens herhalen), start dan opnieuw
+setInterval(()=>{if(mode==='play'&&!pl&&!drag&&!dragH&&!selTmp&&!starting){try{startPlayback(view.head);}catch(e){stopAll();}}},400);
 cv.addEventListener('wheel',e=>{if(mode!=='idle')return;e.preventDefault();view.head=Math.max(0,Math.min(song.dur,view.head-e.deltaY/L.pps));syncScrub();draw();},{passive:false});
 let lastAct=Date.now();
 for(const ev of ['pointerdown','pointermove','keydown','touchstart'])addEventListener(ev,()=>{lastAct=Date.now();$('uiTop').classList.remove('dim');},{passive:true});
@@ -1407,7 +1427,7 @@ $('sig').textContent='';SIGS.forEach(v=>{const o=document.createElement('option'
 view.span=+$('zoom').value;
 renderLib();updateLoopUI();
 openDefault(0);toast('');
-window.__pn={song,view,handMode,cycleHand,barTap,clearLoop,get loop(){return loop;},setLoop,parseMidi,get practice(){return practice;},get mode(){return mode;},state:()=>ac&&ac.state,level:()=>{if(!an)return -1;const d=new Float32Array(an.fftSize);an.getFloatTimeDomainData(d);return Math.max(...d.map(Math.abs));},midi:(p,v)=>{if(midiHandler)midiHandler(p,performance.now(),v||90);},normalize:normalizeScore,setNotes};
+window.__pn={setSnap,loopLabel,get snap(){return snapUnit;},song,view,handMode,cycleHand,barTap,clearLoop,get loop(){return loop;},setLoop,parseMidi,get practice(){return practice;},get mode(){return mode;},state:()=>ac&&ac.state,level:()=>{if(!an)return -1;const d=new Float32Array(an.fftSize);an.getFloatTimeDomainData(d);return Math.max(...d.map(Math.abs));},midi:(p,v)=>{if(midiHandler)midiHandler(p,performance.now(),v||90);},normalize:normalizeScore,setNotes};
 })();
 </script>
 <script>
