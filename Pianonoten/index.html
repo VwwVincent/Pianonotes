@@ -112,6 +112,7 @@ button.chip.hide{background:transparent;color:var(--muted);border-color:var(--li
 .toast[hidden]{display:none}.toast.err{color:var(--bad);border-color:var(--bad)}.toast button{pointer-events:auto}
 .pop{position:absolute;z-index:7;top:calc(66px + env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px));width:min(320px,92vw);padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .pop[hidden]{display:none}
+.pl2{margin:12px 0 0}.pl2>.note{display:block;margin-bottom:6px}.sw{display:flex;flex-wrap:wrap;gap:10px}.sw button{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid var(--line)}.sw button.on{outline:3px solid var(--ink);outline-offset:2px}
 .seg{display:flex;gap:6px}.seg button{flex:1;height:36px;min-height:36px;border-radius:18px;font:600 14px var(--f-head)}.seg button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .pop .sl{justify-content:space-between;width:100%}.pop .sl input{flex:1;width:auto}
 .pop label.pl{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;font-size:13px;color:var(--muted)}
@@ -236,7 +237,14 @@ details.mi>summary::-webkit-details-marker{display:none}
     </div>
   </details>
   </div>
-  <p class="ver"><span id="ver">versie 17</span></p>
+  <details id="colBox" class="mi"><summary>Kleuren</summary>
+    <div class="pl2"><span class="note">Thema</span><div class="seg" id="thSeg"><button type="button" data-m="auto">Auto</button><button type="button" data-m="light">Licht</button><button type="button" data-m="dark">Donker</button></div></div>
+    <div class="pl2"><span class="note">Accent (knoppen)</span><div class="sw" id="swAccent"></div></div>
+    <div class="pl2"><span class="note">Rechterhand</span><div class="sw" id="swR"></div></div>
+    <div class="pl2"><span class="note">Linkerhand</span><div class="sw" id="swL"></div></div>
+    <button type="button" id="thReset" class="linkbtn">Standaardkleuren</button>
+  </details>
+  <p class="ver"><span id="ver">versie 19</span></p>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
@@ -706,8 +714,9 @@ function draw(){
     if(dash){g.strokeStyle=color;g.lineWidth=1.6;g.setLineDash([4,3]);g.strokeRect(x+.5,y+.5,w-1,h-1);g.setLineDash([]);}
     else{g.fillStyle=color;g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,3);else g.rect(x,y,w,h);g.fill();}
     g.globalAlpha=1;
-    if(label&&!dash&&n.t0<=view.head+0.001&&n.t1>=view.head){
-      const age=Math.max(0,(view.head-n.t0)/Math.max(0.2,(pl&&pl.speed)||1)),pu=Math.exp(-age*7),br=0.5+0.5*Math.sin(now/140),e=2+5*pu+1.5*br;
+    const ph=(mode==='play'&&pl&&pl.curT!=null)?pl.curT:view.head;
+    if(label&&!dash&&n.t0<=ph+0.001&&n.t1>=ph){
+      const age=Math.max(0,(ph-n.t0)/Math.max(0.2,(pl&&pl.speed)||1)),pu=Math.exp(-age*7),br=0.5+0.5*Math.sin(now/140),e=2+5*pu+1.5*br;
       g.save();g.shadowColor=color;g.shadowBlur=10+16*pu;g.globalAlpha=0.55+0.35*pu;g.fillStyle=color;g.beginPath();
       if(g.roundRect)g.roundRect(x-e,y-e*0.6,w+2*e,h+e*1.2,5);else g.rect(x-e,y-e*0.6,w+2*e,h+e*1.2);g.fill();g.restore();
       g.globalAlpha=1;g.strokeStyle='#fff';g.lineWidth=1.5+1.5*pu;g.beginPath();if(g.roundRect)g.roundRect(x-e,y-e*0.6,w+2*e,h+e*1.2,5);else g.rect(x-e,y-e*0.6,w+2*e,h+e*1.2);g.stroke();
@@ -752,9 +761,19 @@ function draw(){
       L.hit.clr={x:W-30,y:cy,r:20};
     }
   }
+  if(pl&&pl.cin&&view.head<pl.cin.b){
+    const ci=pl.cin,yT=Y(ci.b),yB=Y(ci.a),bh=(yB-yT)/ci.n;
+    g.fillStyle=C.accent;g.globalAlpha=0.1;g.fillRect(0,yT,W,yB-yT);g.globalAlpha=0.5;
+    for(let k=0;k<=ci.n;k++){g.fillRect(0,yB-k*bh-0.5,W,1);}
+    g.globalAlpha=1;g.textAlign='center';g.textBaseline='middle';
+    const cur=Math.floor((view.head-ci.a)/(ci.b-ci.a)*ci.n);
+    for(let k=0;k<ci.n;k++){const cy=yB-(k+0.5)*bh;if(cy<-20||cy>rollH+20)continue;const on=k===cur;
+      g.font=(on?'700 34px':'600 22px')+' "Space Grotesk", Inter, sans-serif';g.fillStyle=C.accent;g.globalAlpha=on?1:0.5;g.fillText(String(k+1),W/2,cy);}
+    g.globalAlpha=1;g.font='600 12px Inter, sans-serif';g.fillStyle=C.muted;g.fillText('Aftellen',W/2,Math.max(14,yT+16));g.textAlign='left';
+  }
   for(const n of song.notes.concat(song.open)){
     const hm=hmode(n);if(hm==='hide')continue;
-    if(hm==='on'&&n.t0<=view.head+0.001&&n.t1>=view.head)active.set(n.p,col(n));
+    const ph=(mode==='play'&&pl&&pl.curT!=null)?pl.curT:view.head;if(hm==='on'&&n.t0<=ph+0.001&&n.t1>=ph)active.set(n.p,col(n));
     noteBar(n,col(n),hm==='mute'?0.38:0.92,false,hm==='on');
   }
   if(practice){
@@ -786,7 +805,7 @@ new ResizeObserver(draw).observe(cv);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
 
 /* ---------- afspelen ---------- */
-let pl=null,starting=false,startedAt=0,scrubbing=false;
+let pl=null,starting=false,startedAt=0,scrubbing=false,lookUntil=0,lookRet=false;
 function haltSched(){
   if(pl){clearInterval(pl.timer);clearInterval(pl.guard);cancelAnimationFrame(pl.raf);try{pl.src&&pl.src.stop();}catch(e){}pl=null;}
 }
@@ -800,11 +819,11 @@ function startPlayback(from,countIn){
   const c=ctx(),orig=$('src').value==='orig'&&song.buf,speed=orig?1:speedFactor();
   const lp=(loopOn&&loop)?{a:loop.a,b:loop.b}:null;
   if(lp&&(from>=lp.b-0.05||from<lp.a-0.05))from=lp.a;
-  newBus();haltSched();
-  const orig0=!!orig;let lead=0;const tS=c.currentTime+0.12;
+  newBus();haltSched();lookUntil=0;lookRet=false;
+  const orig0=!!orig;let lead=0,pl_cin=null;const tS=c.currentTime+0.12;
   if(countIn){const nB=song.hasBeats&&!orig0?song.sig.num:4,beat=song.hasBeats&&!orig0?(4/song.sig.den)*60/song.bpm/speed:0.5;
-    for(let i=0;i<nB;i++)clickAt(tS+i*beat,i===0);lead=nB*beat;}
-  const t0=tS+lead;pl={t0,from,speed,idx:0,segs:[{w:t0,s:from}],lp,orig:!!orig};
+    for(let i=0;i<nB;i++)clickAt(tS+i*beat,i===0);lead=nB*beat;pl_cin={n:nB,lead,speed};}
+  const t0=tS+lead;pl={cin:countIn?{a:from-lead*speed,b:from,n:pl_cin.n}:null,t0,from,speed,idx:0,segs:[{w:t0,s:from}],lp,orig:!!orig};
   if(orig){const s=c.createBufferSource();s.buffer=song.buf;s.connect(bus);
     if(lp){s.loop=true;s.loopStart=lp.a;s.loopEnd=Math.min(lp.b,song.buf.duration);}
     s.start(t0,from);pl.src=s;s.onended=()=>{if(mode==='play'&&pl&&pl.src===s)stopAll();};}
@@ -833,7 +852,11 @@ function startPlayback(from,countIn){
     if(!pl)return;let t;
     if(pl.orig){t=(c.currentTime-t0)+from;if(lp&&t>=lp.b)t=lp.a+((t-lp.a)%(lp.b-lp.a));}
     else{let sg=pl.segs[0];for(const x of pl.segs)if(x.w<=c.currentTime)sg=x;t=sg.s+(c.currentTime-sg.w)*speed;}
-    t=Math.max(t,from);view.head=t;pl.raf=requestAnimationFrame(loopFn);pl.lastF=performance.now();try{draw();}catch(e){}if(!scrubbing)$('scrub').value=Math.min(t,+$('scrub').max);
+    pl.curT=t;
+    if(drag&&drag.look||performance.now()<lookUntil){/* gebruiker kijkt rond: rol blijft staan */}
+    else if(lookRet){const dd=t-view.head;if(Math.abs(dd)<0.04){lookRet=false;view.head=t;}else view.head+=dd*0.2;}
+    else view.head=t;
+    pl.raf=requestAnimationFrame(loopFn);pl.lastF=performance.now();try{draw();}catch(e){}if(!scrubbing)$('scrub').value=Math.min(t,+$('scrub').max);
   };loopFn();
   const my=pl;my.guard=setInterval(()=>{if(pl!==my){clearInterval(my.guard);return;}if(performance.now()-(my.lastF||0)>250){cancelAnimationFrame(my.raf);loopFn();}},250);
 }
@@ -1402,7 +1425,7 @@ cv.addEventListener('pointerdown',e=>{
   if(selMode&&x<60){const bs=barSecs()||2,t=view.head+(L.rollH-y)/L.pps,k=Math.floor(t/bs);
     if(k>=0&&Math.abs(y-(L.rollH-((k+.5)*bs-view.head)*L.pps))<=20){barTap(k);return;}}
   if(selMode){const t=snapT(view.head+(L.rollH-y)/L.pps);selTmp={a:t,b:t,from:t};cv.setPointerCapture(e.pointerId);draw();return;}
-  drag={y:e.clientY,play:mode==='play'};if(drag.play){haltSched();try{newBus();}catch(e){}}
+  drag={y:e.clientY,play:false,look:mode==='play'};lookRet=false;
   cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';
 });
 cv.addEventListener('pointermove',e=>{
@@ -1412,14 +1435,41 @@ cv.addEventListener('pointermove',e=>{
   if(!drag)return;const dy=e.clientY-drag.y;drag.y=e.clientY;view.head=Math.max(0,Math.min(song.dur,view.head+dy/L.pps));syncScrub();draw();});
 const endSel=()=>{if(!selTmp)return false;const s=selTmp;selTmp=null;selMode=false;
   const bs=unitSecs(),a=s.a,b=s.b>s.a+bs*0.4?s.b:s.a+bs;setLoop(a,b);toast('Herhalen: '+loopLabel(),false,3000);return true;};
-const endDrag=()=>{if(dragH){dragH=null;updateLoopUI();if(mode==='play')startPlayback(Math.min(Math.max(view.head,loop.a),loop.b-0.01));return;}if(endSel())return;if(drag&&drag.play&&mode==='play')startPlayback(view.head);drag=null;cv.style.cursor='grab';};
+const endDrag=()=>{if(dragH){dragH=null;updateLoopUI();if(mode==='play')startPlayback(Math.min(Math.max(view.head,loop.a),loop.b-0.01));return;}if(endSel())return;if(drag&&drag.look&&mode==='play'){lookUntil=performance.now()+1200;lookRet=true;}drag=null;cv.style.cursor='grab';};
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);cv.addEventListener('lostpointercapture',endDrag);
 // vangnet: staat de speler 'aan' maar loopt er niets (bv. na scrollen tijdens herhalen), start dan opnieuw
 setInterval(()=>{if(mode==='play'&&!pl&&!drag&&!dragH&&!selTmp&&!starting){try{startPlayback(view.head);}catch(e){stopAll();}}},400);
-cv.addEventListener('wheel',e=>{if(mode!=='idle')return;e.preventDefault();view.head=Math.max(0,Math.min(song.dur,view.head-e.deltaY/L.pps));syncScrub();draw();},{passive:false});
+cv.addEventListener('wheel',e=>{if(mode!=='idle'&&mode!=='play')return;e.preventDefault();view.head=Math.max(0,Math.min(song.dur,view.head-e.deltaY/L.pps));if(mode==='play'){lookUntil=performance.now()+1500;lookRet=true;}syncScrub();draw();},{passive:false});
 let lastAct=Date.now();
 for(const ev of ['pointerdown','pointermove','keydown','touchstart'])addEventListener(ev,()=>{lastAct=Date.now();$('uiTop').classList.remove('dim');},{passive:true});
 setInterval(()=>{const busy=mode==='play'||mode==='count'||mode==='practice';$('uiTop').classList.toggle('dim',busy&&Date.now()-lastAct>3500&&!panelOpen()&&$('popSpeed').hidden);},700);
+
+/* ---------- kleuren ---------- */
+const PAL={blauw:['#7399ff','#2457d6'],groen:['#3ec982','#17884a'],teal:['#4fd1c5','#0e8f86'],paars:['#b794f6','#7a45d6'],roze:['#ff7eb6','#d6336c'],oranje:['#ffa94d','#d9730d'],geel:['#f5d142','#b58900'],rood:['#ff6b6b','#d23b3b'],grijs:['#e8ecf2','#445066']};
+const THK='pianonoten.theme';let TH={mode:'auto',accent:null,L:null,R:null};
+try{Object.assign(TH,JSON.parse(localStorage.getItem(THK)||'{}'));}catch(e){}
+const isDarkNow=()=>TH.mode==='dark'||(TH.mode==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+function inkFor(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#0b1020':'#ffffff';}
+function applyTheme(){
+  const r=document.documentElement;
+  if(TH.mode==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',TH.mode);
+  const d=isDarkNow()?0:1,set=(k,v)=>{if(v&&PAL[v])r.style.setProperty(k,PAL[v][d]);else r.style.removeProperty(k);};
+  set('--accent',TH.accent);set('--note',TH.R);set('--note2',TH.L);
+  if(TH.accent&&PAL[TH.accent])r.style.setProperty('--accent-ink',inkFor(PAL[TH.accent][d]));else r.style.removeProperty('--accent-ink');
+  document.querySelectorAll('.sw button').forEach(b=>{b.style.background=PAL[b.dataset.c][d];});
+  document.querySelectorAll('#thSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===TH.mode));
+  for(const [id,key] of [['swAccent','accent'],['swR','R'],['swL','L']])document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.c===TH[key]));
+  try{draw();}catch(e){}
+}
+function saveTheme(){try{localStorage.setItem(THK,JSON.stringify(TH));}catch(e){}applyTheme();}
+for(const [id,key] of [['swAccent','accent'],['swR','R'],['swL','L']]){
+  const box=$(id);for(const k of Object.keys(PAL)){const b=document.createElement('button');b.type='button';b.dataset.c=k;b.title=k;b.setAttribute('aria-label',k);b.style.background=PAL[k][1];
+    b.addEventListener('click',()=>{TH[key]=k;saveTheme();});box.append(b);}
+}
+document.querySelectorAll('#thSeg button').forEach(b=>b.addEventListener('click',()=>{TH.mode=b.dataset.m;saveTheme();}));
+$('thReset').addEventListener('click',()=>{TH={mode:'auto',accent:null,L:null,R:null};saveTheme();});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+applyTheme();
 syncChips();
 if(window.claude||/iPhone|iPad/.test(navigator.userAgent))$('export').hidden=true;
 if(!navigator.requestMIDIAccess)$('midi').hidden=true;
