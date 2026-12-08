@@ -234,7 +234,7 @@ details.mi>summary::-webkit-details-marker{display:none}
     </div>
   </details>
   </div>
-  <p class="ver"><span id="ver">versie 15</span></p>
+  <p class="ver"><span id="ver">versie 16</span></p>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
@@ -527,6 +527,7 @@ function fmt(t){t=Math.max(0,t);const m=Math.floor(t/60),s=Math.floor(t%60);retu
 /* ---------- geluid: elke keer ontgrendelen ---------- */
 let ac=null,master=null,an=null,wave=null,bus=null;
 function ctx(){
+  if(ac&&ac.state==='closed')resetAudio();
   if(!ac){
     ac=new (window.AudioContext||window.webkitAudioContext)();
     const gn=ac.createGain();gn.gain.value=1.4;
@@ -543,14 +544,14 @@ function ctx(){
     try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
     try{const a=document.createElement('audio');a.setAttribute('playsinline','');a.loop=true;
       a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';a.volume=0.01;window.__keep=a;}catch(e){}
-    ac.onstatechange=()=>{if(ac.state!=='running'&&mode==='play')status('Het geluid is onderbroken. Tik opnieuw op Afspelen.',true);};
+    const me=ac;ac.onstatechange=()=>{if(ac===me&&me.state!=='running'&&mode==='play')status('Het geluid is onderbroken. Tik opnieuw op Afspelen.',true);};
   }
   if(ac.state!=='running'){try{ac.resume();}catch(e){}}
   return ac;
 }
 const withTimeout=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,ms))]);
 function resetAudio(){
-  try{if(ac)ac.close();}catch(e){}
+  try{if(ac){ac.onstatechange=null;ac.close();}}catch(e){}
   ac=null;master=null;an=null;wave=null;bus=null;noiseBuf=null;
 }
 async function tryUnlock(){
@@ -567,11 +568,16 @@ async function unlock(){
   return tryUnlock();
 }
 document.addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running'){try{ac.resume();}catch(e){}}},true);
+// na vergrendelen/ontgrendelen: oude geluidsmotor weggooien en bij de eerstvolgende tik een verse bouwen
+function hardRefresh(){starting=false;startedAt=0;try{if(mode==='play'||pl)stopAll();}catch(e){}resetAudio();}
+let wasHidden=false;
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){starting=false;if(mode==='play')stopAll();}
-  else if(ac&&ac.state!=='running'){try{ac.resume();}catch(e){}}
+  if(document.hidden){wasHidden=true;hardRefresh();}
+  else if(wasHidden){wasHidden=false;hardRefresh();}
 });
-addEventListener('pagehide',()=>{starting=false;if(mode==='play')stopAll();});
+addEventListener('pagehide',()=>{wasHidden=true;hardRefresh();});
+addEventListener('pageshow',()=>{wasHidden=false;hardRefresh();});
+addEventListener('focus',()=>{if(ac&&ac.state!=='running')hardRefresh();});
 let noiseBuf=null;
 function voice(p,when,dur,vel){
   const c=ctx(),f=PN.freq(p),v=Math.max(0.1,Math.min(1,vel/127)),out=bus||master;
@@ -595,6 +601,7 @@ function voice(p,when,dur,vel){
   const ns=c.createBufferSource(),bp=c.createBiquadFilter(),ng=c.createGain();ns.buffer=noiseBuf;bp.type='bandpass';bp.frequency.value=Math.min(3000,300+f*3);bp.Q.value=0.8;
   ng.gain.value=peak*0.9*v;ns.connect(bp).connect(ng).connect(lp);ns.start(when);
 }
+function newBusIfNone(){if(!bus)newBus();}
 function newBus(){const c=ctx();if(bus){const old=bus;try{old.gain.cancelScheduledValues(c.currentTime);old.gain.setTargetAtTime(0,c.currentTime,0.01);}catch(e){}setTimeout(()=>{try{old.disconnect();}catch(e){}},250);}bus=c.createGain();bus.connect(master);return bus;}
 function beep(when,hi){const c=ctx(),o=c.createOscillator(),gn=c.createGain();o.frequency.value=hi?1320:880;gn.gain.setValueAtTime(0.0001,when);gn.gain.exponentialRampToValueAtTime(0.18,when+0.01);gn.gain.exponentialRampToValueAtTime(0.0001,when+0.16);o.connect(gn).connect(master);o.start(when);o.stop(when+0.2);}
 
@@ -771,7 +778,7 @@ new ResizeObserver(draw).observe(cv);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
 
 /* ---------- afspelen ---------- */
-let pl=null,starting=false,scrubbing=false;
+let pl=null,starting=false,startedAt=0,scrubbing=false;
 function haltSched(){
   if(pl){clearInterval(pl.timer);cancelAnimationFrame(pl.raf);try{pl.src&&pl.src.stop();}catch(e){}pl=null;}
 }
@@ -829,15 +836,16 @@ function seek(t){
 async function play(){
   if(mode==='play'){stopAll();return;}
   if(mode!=='idle'&&!pr&&!live&&!mt){mode='idle';}   // vastgelopen toestand herstellen
+  if(starting&&Date.now()-startedAt>4000)starting=false;
   if(mode!=='idle'||starting)return;
   const orig=$('src').value==='orig'&&song.buf;
   if(!song.notes.length&&!orig){status('Er zijn nog geen noten om af te spelen.');return;}
-  starting=true;let ok=false;try{ok=await withTimeout(unlock(),3000)===true;}finally{starting=false;}
+  starting=true;startedAt=Date.now();let ok=false;try{ok=await withTimeout(unlock(),3000)===true;}catch(e){}finally{starting=false;}
   if(!ok)status('Geen geluid. Staat je toestel op stil (schakelaar aan de zijkant) of het volume laag? De rol loopt wel door. Tik op Pauze en daarna opnieuw op Afspelen om het geluid te herstellen.',true);
   else status('');
   if(view.head>=song.dur-1)view.head=0;
   mode='play';setPlayIcon(true);
-  startPlayback(view.head,true);
+  try{startPlayback(view.head,true);}catch(e){try{resetAudio();startPlayback(view.head,true);}catch(e2){stopAll();status('Afspelen lukte niet. Tik nog eens op Afspelen.',true);}}
 }
 
 /* ---------- partituur lezen (Claude) ---------- */
@@ -1364,7 +1372,7 @@ cv.addEventListener('pointerdown',e=>{
     let hit=null;
     for(let p=range.lo;p<=range.hi&&!hit;p++){if(!isBlack(p))continue;const k=L.gm.X(p);if(x>=k.x&&x<=k.x+k.w&&y<=L.rollH+L.kbH*0.62)hit=p;}
     for(let p=range.lo;p<=range.hi&&hit==null;p++){if(isBlack(p))continue;const k=L.gm.X(p);if(x>=k.x&&x<k.x+k.w)hit=p;}
-    if(hit!=null){unlock();voice(hit,ctx().currentTime+0.03,0.8,90);if(pr&&pr.input==='screen'&&pr.state==='run')addPlayed(hit,pr.start+(performance.now()-pr.goWall)/1000*pr.speed,1);else flash[hit]={until:performance.now()+300,color:C.accent};draw();setTimeout(draw,320);}
+    if(hit!=null){withTimeout(unlock(),1500).then(()=>{try{newBusIfNone();voice(hit,ctx().currentTime+0.03,0.8,90);}catch(e){}});if(pr&&pr.input==='screen'&&pr.state==='run')addPlayed(hit,pr.start+(performance.now()-pr.goWall)/1000*pr.speed,1);else flash[hit]={until:performance.now()+300,color:C.accent};draw();setTimeout(draw,320);}
     return;
   }
   if(mode!=='idle'&&mode!=='play')return;
