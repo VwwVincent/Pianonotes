@@ -110,7 +110,7 @@ select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);b
 
 <div class="wrap">
   <header class="top">
-    <h1>Pianonoten</h1>
+    <h1>Pianonoten <span class="tag" id="ver">versie 9</span></h1>
     <p class="sub">Kies een nummer, zie de noten naar de toetsen vallen en oefen met controle van elke toon.</p>
   </header>
 
@@ -1187,10 +1187,11 @@ async function loadMidiFile(f){
 function refreshSongSel(){
   const sel=$('songSel'),keep=sel.value;sel.textContent='';
   const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);};
-  add('','Kies een nummer…');add('demo','Voorbeeld: Ode an die Freude');
-  for(const it of (libLoad()||[]))add('id:'+it.id,it.name);
+  add('','Kies een nummer…');DEFAULTS.forEach((d,i)=>add('def:'+i,d.name));add('demo','Voorbeeld: Ode an die Freude');
+  for(const it of (libLoad()||[]))if(!DEFAULTS.some(d=>d.name===it.name))add('id:'+it.id,it.name);
   sel.value=[...sel.options].some(o=>o.value===keep)?keep:'';
 }
+function openDefault(i){const d=DEFAULTS[i];if(!d)return;const r=normalizeScore(d.data);setNotes(r.notes,d.name,{beats:!r.secs,bpm:r.bpm,sig:r.sig});$('songSel').value='def:'+i;status('„'+d.name+'” staat klaar. Tik op Afspelen.');}
 function openLibSong(it){const r=normalizeScore(it.data);setNotes(r.notes,it.name,{beats:!r.secs,bpm:r.bpm,sig:r.sig});$('saveName').value=it.name;$('songSel').value='id:'+it.id;status('„'+it.name+'” staat klaar.');}
 
 /* ---------- bediening ---------- */
@@ -1224,6 +1225,7 @@ $('speed').addEventListener('input',e=>{$('speedV').textContent=e.target.value+'
 $('songSel').addEventListener('change',e=>{
   const v=e.target.value;if(!v||mode!=='idle'){if(mode!=='idle')refreshSongSel();return;}
   if(v==='demo'){loadExample();return;}
+  if(v.startsWith('def:')){openDefault(+v.slice(4));return;}
   const it=(libLoad()||[]).find(x=>'id:'+x.id===v);if(it)openLibSong(it);
 });
 for(const [id,h] of [['handL','L'],['handR','R']])$(id).addEventListener('change',e=>{handMode[h]=e.target.value;draw();});
@@ -1268,9 +1270,8 @@ if(!navigator.requestMIDIAccess)$('midi').hidden=true;
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)$('micTest').hidden=true;
 $('sig').textContent='';SIGS.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;$('sig').append(o);});
 view.span=+$('zoom').value;
-seedLib();renderLib();updateLoopUI();
-loadExample();
-status('Een voorbeeld staat klaar. Tik op Afspelen of sleep de rol omhoog en omlaag.');
+renderLib();updateLoopUI();
+openDefault(0);
 window.__pn={song,view,handMode,get loop(){return loop;},setLoop,parseMidi,get practice(){return practice;},get mode(){return mode;},state:()=>ac&&ac.state,level:()=>{if(!an)return -1;const d=new Float32Array(an.fftSize);an.getFloatTimeDomainData(d);return Math.max(...d.map(Math.abs));},midi:(p,v)=>{if(midiHandler)midiHandler(p,performance.now(),v||90);},normalize:normalizeScore,setNotes};
 })();
 </script>
