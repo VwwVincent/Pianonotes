@@ -141,7 +141,7 @@ input.wide{width:100%;height:40px;accent-color:var(--accent)}
 .pop .seg button{height:44px;min-height:44px;border-radius:22px;font-size:15px}
 #popLoop{width:min(360px,94vw)}
 .scrim{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.35)}.scrim[hidden]{display:none}
-.panel{position:fixed;z-index:9;top:0;bottom:0;right:0;width:min(440px,94vw);background:var(--surface);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .28s;overflow-y:auto;
+.panel{position:fixed;z-index:9;top:0;bottom:0;right:0;width:min(440px,86vw);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--surface);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .28s;overflow-y:auto;
   padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) 16px;visibility:hidden}
 .panel.open{transform:none;visibility:visible}
 .panel.left{right:auto;left:0;border-left:none;border-right:1px solid var(--line);transform:translateX(-105%)}
@@ -279,7 +279,7 @@ select.songsel{padding-top:0;padding-bottom:0}
       <div class="row" style="margin-top:8px"><input id="presetName" type="text" placeholder="Naam van je preset" aria-label="Naam van je preset" maxlength="30"><button type="button" id="presetSave">Bewaar</button></div></div>
     <button type="button" id="thReset" class="linkbtn">Standaardkleuren</button>
   </details>
-  <p class="ver"><span id="ver">versie 25</span></p>
+  <p class="ver"><span id="ver">versie 26</span></p>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
@@ -548,7 +548,7 @@ const $=id=>document.getElementById(id);
 const SR=PN.SR, nm=PN.noteName;
 const cv=$('roll'), g=cv.getContext('2d');
 const C={};
-function colors(){const s=getComputedStyle(document.documentElement);for(const k of ['bg','surface','ink','muted','line','accent','accent-ink','ok','bad','warn','roll','rollb','keyw','keyb','note','note2'])C[k]=s.getPropertyValue('--'+k).trim();}
+let _colT=0;function colors(force){const nw=performance.now();if(!force&&nw-_colT<400)return;_colT=nw;const s=getComputedStyle(document.documentElement);for(const k of ['bg','surface','ink','muted','line','accent','accent-ink','ok','bad','warn','roll','rollb','keyw','keyb','note','note2'])C[k]=s.getPropertyValue('--'+k).trim();}
 const BLACK=[1,3,6,8,10], WB=[0,0,1,1,2,3,3,4,4,5,5,6];
 const isBlack=p=>BLACK.includes(((p%12)+12)%12);
 let toastTimer=null;
@@ -723,7 +723,7 @@ function keyGeom(W){
 let dpr=1,L={};
 function draw(){
   colors();
-  const W=cv.clientWidth,H=cv.clientHeight;dpr=window.devicePixelRatio||1;
+  const W=cv.clientWidth,H=cv.clientHeight;dpr=Math.min(window.devicePixelRatio||1,2,Math.sqrt(3.2e6/Math.max(1,W*H)));dpr=Math.max(1,dpr);
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
   g.setTransform(dpr,0,0,dpr,0,0);
   const kbH=Math.max(84,Math.min(220,W*0.2)),rollH=H-kbH,pps=rollH/view.span,gm=keyGeom(W);
@@ -1414,9 +1414,9 @@ if(!window.claude&&/^https?:/.test(location.protocol))$('aiRow').hidden=false;
 $('sens').addEventListener('input',e=>{$('sensV').textContent=e.target.value+'%';clearTimeout(sensTimer);sensTimer=setTimeout(()=>{if(song.mono&&mode==='idle')analyze();},500);});
 $('speed').addEventListener('input',e=>{showSpeed();
   if(mode==='play'&&pl&&!pl.orig){if(pl.retime&&pl.retime())return;if(pl.cin&&pl.from!=null){clearTimeout(window.__rt);window.__rt=setTimeout(()=>{if(mode==='play')startPlayback(pl?pl.from:view.head,true);},120);}}});
-$('menuBtn').addEventListener('click',()=>openPanel('menu'));
+$('menuBtn').addEventListener('click',()=>{if($('menuPanel').classList.contains('open'))closePanels();else openPanel('menu');});
 $('pracBtn').addEventListener('click',()=>openPanel('prac'));
-$('menuClose').addEventListener('click',closePanels);$('pracClose').addEventListener('click',closePanels);$('scrim').addEventListener('click',closePanels);
+$('menuClose').addEventListener('click',closePanels);$('pracClose').addEventListener('click',closePanels);$('scrim').addEventListener('click',closePanels);$('scrim').addEventListener('pointerdown',e=>{e.preventDefault();closePanels();});
 addEventListener('keydown',e=>{if(e.key==='Escape'){closePanels();closePop();}});
 $('speedBtn').addEventListener('click',e=>{e.stopPropagation();const open=$('popSpeed').hidden;closePanels();$('popLoop').hidden=true;$('popSpeed').hidden=!open;$('speedBtn').classList.toggle('active',open);});
 document.addEventListener('pointerdown',e=>{if((!$('popSpeed').hidden||!$('popLoop').hidden)&&!e.target.closest('#popSpeed,#speedBtn,#popLoop,#loopBtn')&&!(selMode&&e.target.id==='roll'))closePop();},true);
@@ -1525,7 +1525,7 @@ function applyTheme(){
   for(const [v,id] of SLOTS){const hex=toHex(cs.getPropertyValue(v).trim()),el=$(id);if(el&&el.value!==hex)el.value=hex;}
   $('thLight').value=TH.light!=null?TH.light:(isDarkNow()?12:97);$('thLightV').textContent=TH.light!=null?String(TH.light):'auto';
   document.querySelectorAll('#thSeg button').forEach(b=>b.classList.toggle('on',TH.light==null&&b.dataset.m===TH.mode));
-  try{draw();}catch(e){}
+  try{colors(true);draw();}catch(e){}
 }
 for(const [v,id] of SLOTS)$(id).addEventListener('input',e=>{TH.c[v]=e.target.value.toLowerCase();persist();applyTheme();});
 document.querySelectorAll('#thSeg button').forEach(b=>b.addEventListener('click',()=>{TH.mode=b.dataset.m;TH.light=null;persist();applyTheme();}));
