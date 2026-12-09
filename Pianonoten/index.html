@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pianonoten</title>
+<title>Vivace</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Pianonoten">
+<meta name="apple-mobile-web-app-title" content="Vivace">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f2f4f7">
+<meta name="theme-color" content="#15171a">
 </head><body>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
@@ -158,8 +158,16 @@ details.mi>summary::-webkit-details-marker{display:none}
 .songsel{margin-bottom:14px}
 @media (max-width:560px){.bar1{gap:5px}button#speedBtn{margin-right:8px}button#loopBtn{margin-left:8px}button.chip{width:40px;height:40px;min-height:40px}button.chip svg{width:24px;height:24px}button.pillbtn{padding:0 9px;font-size:12.5px}.title{display:none}.bar1{gap:0}button.ic{width:40px}button.ic.play{width:48px}button.chip{width:32px;height:32px;min-height:32px}}
 @media (prefers-reduced-motion:reduce){.panel{transition:none}}
+select,select.songsel,input[type=text]{border-radius:24px!important;padding-left:18px!important;padding-right:18px!important;min-height:46px}
+select{-webkit-appearance:none;appearance:none;padding-right:40px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+select.songsel{padding-top:0;padding-bottom:0}
+#splash{position:fixed;inset:0;z-index:1000;background:#15171a;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .8s ease;cursor:pointer}
+#splash.out{opacity:0;pointer-events:none}
+#splash img{width:100%;height:100%;object-fit:cover;display:block}
+@media (orientation:portrait){#splash img{object-fit:contain}}
 </style>
 
+<div id="splash" aria-hidden="true"><img src="splash.jpg" alt=""></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -197,7 +205,7 @@ details.mi>summary::-webkit-details-marker{display:none}
 <div class="scrim" id="scrim" hidden></div>
 
 <aside class="panel left" id="menuPanel" aria-label="Menu">
-  <h2>Pianonoten <button class="ic" id="menuClose" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
+  <h2>Vivace <button class="ic" id="menuClose" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
   <label class="note" for="songSel">Nummer</label>
   <select id="songSel" class="songsel"></select>
   <span id="srcTag" hidden></span>
@@ -271,7 +279,7 @@ details.mi>summary::-webkit-details-marker{display:none}
       <div class="row" style="margin-top:8px"><input id="presetName" type="text" placeholder="Naam van je preset" aria-label="Naam van je preset" maxlength="30"><button type="button" id="presetSave">Bewaar</button></div></div>
     <button type="button" id="thReset" class="linkbtn">Standaardkleuren</button>
   </details>
-  <p class="ver"><span id="ver">versie 22</span></p>
+  <p class="ver"><span id="ver">versie 25</span></p>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
@@ -1051,7 +1059,7 @@ function saveSong(){
 }
 async function exportJson(){
   if(!song.notes.length)return;
-  const name=($('saveName').value||'').trim()||'pianonoten-stuk',data=JSON.stringify(Object.assign({title:name},serialize())),fn=name.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'pianonoten-stuk';
+  const name=($('saveName').value||'').trim()||'vivace-stuk',data=JSON.stringify(Object.assign({title:name},serialize())),fn=name.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'pianonoten-stuk';
   try{
     if(window.claude){const d=await claude.use('downloads');if(d){await d.save({filename:fn+'.json',data});return;}}
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn+'.json';document.body.appendChild(a);a.click();a.remove();
@@ -1277,7 +1285,7 @@ function showResult(P,cmp){
 function exportMidi(){
   if(!song.notes.length)return;
   const blob=new Blob([PN.toMidi(song.notes)],{type:'audio/midi'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='pianonoten.mid';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  a.href=URL.createObjectURL(blob);a.download='vivace.mid';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 
 /* ---------- stuk herhalen ---------- */
@@ -1541,6 +1549,10 @@ $('presetSave').addEventListener('click',()=>{const n=($('presetName').value||''
   try{localStorage.setItem(PRK,JSON.stringify(UP));}catch(e){}$('presetName').value='';renderPresets();toast('Preset „'+n+'” bewaard',false,2000);});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 renderPresets();applyTheme();
+(function(){const sp=$('splash'),im=sp.querySelector('img');let done=false;
+  const end=()=>{if(done)return;done=true;sp.classList.add('out');setTimeout(()=>sp.remove(),900);};
+  im.addEventListener('error',()=>{done=true;sp.remove();});
+  sp.addEventListener('pointerdown',end);setTimeout(end,3000);})();
 syncChips();
 if(window.claude||/iPhone|iPad/.test(navigator.userAgent))$('export').hidden=true;
 if(!navigator.requestMIDIAccess)$('midi').hidden=true;
