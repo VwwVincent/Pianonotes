@@ -322,7 +322,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
       <div class="row" style="margin-top:8px"><input id="presetName" type="text" placeholder="Naam van je preset" aria-label="Naam van je preset" maxlength="30"><button type="button" id="presetSave">Bewaar</button></div></div>
     <button type="button" id="thReset" class="linkbtn">Standaardkleuren</button>
   </details>
-  <p class="ver"><span id="ver">versie 34</span></p>
+  <p class="ver"><span id="ver">versie 35</span></p>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
@@ -1206,8 +1206,17 @@ function askMic(){
 async function openMic(cb){
   if(!(await askMic())){const e=new Error('geweigerd');e.name='NotAllowedError';throw e;}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('geen microfoon');
-  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  const c=ctx(),src=c.createMediaStreamSource(stream),proc=c.createScriptProcessor(2048,1,1),mute=c.createGain();mute.gain.value=0;
+  let stage='sessie',stream=null,mc=null;
+  const fail=e=>{try{if(stream)stream.getTracks().forEach(t=>t.stop());}catch(_){}try{if(mc)mc.close();}catch(_){}try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(_){}try{if(e&&typeof e==='object')e.stage=stage;}catch(_){}throw e;};
+  let c,src,proc,mute;
+  try{
+    try{if(navigator.audioSession)navigator.audioSession.type='play-and-record';}catch(_){}
+    stage='context';const AC=window.AudioContext||window.webkitAudioContext;mc=new AC();c=mc;
+    stage='toestemming';stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    stage='starten';if(c.state!=='running')await withTimeout(c.resume(),1500);
+    stage='bron';src=c.createMediaStreamSource(stream);
+    stage='verwerker';proc=c.createScriptProcessor(2048,1,1);mute=c.createGain();mute.gain.value=0;
+  }catch(e){fail(e);}
   const ratio=c.sampleRate/SR,hop=1024,win=new Float32Array(PN.MAXWIN),mags=new Float32Array(PN.NN),res=new Float32Array(PN.NN),found=new Float32Array(PN.NN),thr=new Float32Array(PN.NN);
   const sens=+$('sens').value/100,seg=new PN.Segmenter({onOn:cb.onOn,onOff:cb.onOff});
   let pos=1,last=0,tot=0,fresh=0,ref=0;
@@ -1227,12 +1236,12 @@ async function openMic(cb){
       const t=(tot-fresh)/SR;seg.feed(t,found,hop/SR);if(cb.onFrame)cb.onFrame(t,seg,mx);
     }
   };
-  src.connect(proc);proc.connect(mute);mute.connect(c.destination);
-  return {seg,now:()=>(tot-fresh)/SR,stop:()=>{try{proc.onaudioprocess=null;src.disconnect();proc.disconnect();stream.getTracks().forEach(t=>t.stop());}catch(e){}seg.flush();}};
+  try{stage='koppelen';src.connect(proc);proc.connect(mute);mute.connect(c.destination);}catch(e){fail(e);}
+  return {seg,now:()=>(tot-fresh)/SR,stop:()=>{try{proc.onaudioprocess=null;src.disconnect();proc.disconnect();stream.getTracks().forEach(t=>t.stop());}catch(e){}try{mc.close();}catch(e){}try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}seg.flush();}};
 }
 function micError(e){
   const inFrame=(()=>{try{return window.self!==window.top;}catch(_){return true;}})();
-  const det=' ['+((e&&e.name)||'fout')+(window.isSecureContext?'':', niet beveiligd')+(inFrame?', in Claude':'')+']';
+  const det=' ['+((e&&e.name)||'fout')+((e&&e.stage)?' bij '+e.stage:'')+((e&&e.message&&e.name!=='NotAllowedError')?': '+String(e.message).slice(0,70):'')+(window.isSecureContext?'':', niet beveiligd')+(inFrame?', in Claude':'')+']';
   let m;
   if(inFrame)m='De microfoon werkt niet binnen Claude. Open de app rechtstreeks in Safari via het GitHub-webadres (vwwvincent.github.io/Pianonotes/Pianonoten/), of kies bij Invoer Toetsen op het scherm.';
   else if(e&&e.name==='NotAllowedError')m='De microfoon is geweigerd of geblokkeerd. iPad: Instellingen > Safari > Microfoon > Sta toe (of Vraag), of tik op het aA-symbool in de adresbalk > Website-instellingen > Microfoon > Sta toe. Laad daarna de pagina opnieuw.';
