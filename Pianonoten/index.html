@@ -322,17 +322,17 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
       <div class="row" style="margin-top:8px"><input id="presetName" type="text" placeholder="Naam van je preset" aria-label="Naam van je preset" maxlength="30"><button type="button" id="presetSave">Bewaar</button></div></div>
     <button type="button" id="thReset" class="linkbtn">Standaardkleuren</button>
   </details>
-  <p class="ver"><span id="ver">versie 35</span></p>
+  <p class="ver"><span id="ver">versie 36</span></p>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
   <h2>Oefenen <button class="ic" id="pracClose" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
-  <p class="note" style="margin-bottom:12px">Je speelt de noten die op dat moment aan staan (L en R bovenaan) op de toetsen onderaan het scherm, of op een gekoppelde digitale piano als je browser MIDI ondersteunt (Safari op iPad doet dat niet). Is er een stuk gekozen om te herhalen, dan oefen je dat telkens opnieuw met een score per ronde.</p>
+  <p class="note" style="margin-bottom:12px">Je speelt de noten die op dat moment aan staan (L en R bovenaan). Is er een stuk gekozen om te herhalen, dan oefen je dat telkens opnieuw.</p>
   <div class="row">
-    <button id="fwBtn" class="primary" type="button" style="padding:12px 22px;font-size:16px">Wachten op jouw noot</button>
+    <button id="fwBtn" class="primary" type="button" style="padding:12px 22px;font-size:16px">Start oefenen</button>
   </div>
-  <p class="note" style="margin:6px 0 12px">De rol blijft staan tot jij de juiste noot speelt (op je piano, via de microfoon of op de toetsen op het scherm) en scrolt dan door naar de volgende.</p>
-  <div class="row">
+  <p class="note" style="margin:6px 0 12px">De rol loopt niet zelf door. Hij wacht tot jij de juiste noot speelt (op je piano, via de microfoon of op de toetsen op het scherm). Een goede noot wordt afgevinkt en licht groen op; blauwe toetsen onderaan zijn de toetsen die de microfoon hoort.</p>
+  <div class="row" hidden>
     <button id="prac" class="primary" type="button" style="padding:12px 22px;font-size:16px">Start oefenen</button>
   </div>
   <h3>Hoe speel je?</h3>
@@ -599,7 +599,7 @@ const C={};
 let _colT=0;function colors(force){const nw=performance.now();if(!force&&nw-_colT<400)return;_colT=nw;const s=getComputedStyle(document.documentElement);for(const k of ['bg','surface','ink','muted','line','accent','accent-ink','ok','bad','warn','roll','rollb','keyw','keyb','note','note2'])C[k]=s.getPropertyValue('--'+k).trim();}
 const BLACK=[1,3,6,8,10], WB=[0,0,1,1,2,3,3,4,4,5,5,6];
 const isBlack=p=>BLACK.includes(((p%12)+12)%12);
-var fw=null;
+var fw=null,heard=new Map();
 let toastTimer=null;
 function toast(t,err,ms){
   const el=$('toast');
@@ -885,6 +885,14 @@ function draw(){
     const ph=(mode==='play'&&pl&&pl.curT!=null)?pl.curT:view.head;if(hm==='on'&&n.t0<=ph+0.001&&n.t1>=ph)active.set(n.p,col(n));
     noteBar(n,col(n),hm==='mute'?0.38:0.92,false,hm==='on');
   }
+  for(const n of song.notes){
+    if(!n._ok||hmode(n)==='hide')continue;
+    const top=Y(n.t1),bot=Y(n.t0);if(bot<0||top>rollH)continue;
+    const k=gm.X(n.p),x=k.x+1.5,w=k.w-3,h=Math.max(5,bot-top-1.5),y=bot-h;
+    g.save();g.shadowColor=C.ok;g.shadowBlur=22;g.fillStyle=C.ok;g.beginPath();if(g.roundRect)g.roundRect(x-2,y-2,w+4,h+4,5);else g.rect(x-2,y-2,w+4,h+4);g.fill();g.restore();
+    g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();if(g.roundRect)g.roundRect(x-2,y-2,w+4,h+4,5);else g.rect(x-2,y-2,w+4,h+4);g.stroke();
+    if(w>=14&&h>=14){g.strokeStyle='#fff';g.lineWidth=2.2;g.beginPath();const cx=x+w/2,cy=y+h/2;g.moveTo(cx-4,cy);g.lineTo(cx-1,cy+3.5);g.lineTo(cx+5,cy-4);g.stroke();}
+  }
   if(practice){
     for(const m of practice.missed)noteBar(m,C.warn,1,true,false);
     for(const r of practice.res){
@@ -899,13 +907,13 @@ function draw(){
   // toetsen
   g.fillStyle=C.keyw;g.fillRect(0,rollH,W,kbH);
   for(let p=range.lo;p<=range.hi;p++){
-    if(isBlack(p))continue;const k=gm.X(p),f=flash[p],lit=(f&&f.until>now)?f.color:active.get(p);
+    if(isBlack(p))continue;const k=gm.X(p),f=flash[p],lit=(f&&f.until>now)?f.color:((heard.get(p)||0)>now?'#4aa8ff':active.get(p));
     g.fillStyle=lit||C.keyw;g.fillRect(k.x,rollH+2,k.w,kbH-2);
     g.fillStyle=C.line;g.fillRect(k.x,rollH,1,kbH);
     if(p%12===0){g.fillStyle=lit?'#fff':C.muted;g.font='600 10px Inter, sans-serif';g.textBaseline='bottom';g.textAlign='center';g.fillText(nm(p),k.x+k.w/2,rollH+kbH-4);g.textAlign='left';}
   }
   for(let p=range.lo;p<=range.hi;p++){
-    if(!isBlack(p))continue;const k=gm.X(p),f=flash[p],lit=(f&&f.until>now)?f.color:active.get(p);
+    if(!isBlack(p))continue;const k=gm.X(p),f=flash[p],lit=(f&&f.until>now)?f.color:((heard.get(p)||0)>now?'#4aa8ff':active.get(p));
     g.fillStyle=lit||C.keyb;g.fillRect(k.x,rollH+2,k.w,kbH*0.62);
   }
 }
@@ -1294,7 +1302,7 @@ function showHeard(seg,mx,prefix){
 async function micTest(){
   if(mt){mt.stop();mt=null;$('micTest').textContent='Test microfoon';$('meter').hidden=true;pstatus('');return;}
   if(mode!=='idle')return;
-  try{await unlock();mt=await openMic({onFrame:(t,seg,mx)=>showHeard(seg,mx)});
+  try{await unlock();mt=await openMic({onFrame:(t,seg,mx)=>{markHeard(seg);showHeard(seg,mx);draw();}});
     $('micTest').textContent='Stop test';$('meter').hidden=false;pstatus('Speel een toon op je piano.');}
   catch(e){micError(e);}
 }
@@ -1361,9 +1369,10 @@ function addPlayed(p,t,a){
   flash[p]={until:performance.now()+260,color:ok?C.ok:C.bad};
 }
 /* ---------- wachten op jouw noot ---------- */
+function markHeard(seg){const t=performance.now()+220;seg.st.forEach((s,i)=>{if(s&&s.on)heard.set(PN.MIDI_LO+i,t);});}
 function fwGroups(start,lp){
   const ns=song.notes.filter(n=>hmode(n)==='on'&&n.t0>=start-0.01&&(!lp||n.t0<lp.b-0.01)).sort((a,b)=>a.t0-b.t0),g=[];
-  for(const n of ns){const l=g[g.length-1];if(l&&n.t0-l.t<0.05)l.ps.add(n.p);else g.push({t:n.t0,ps:new Set([n.p])});}
+  for(const n of ns){const l=g[g.length-1];if(l&&n.t0-l.t<0.05){l.ps.add(n.p);l.ns.push(n);}else g.push({t:n.t0,ps:new Set([n.p]),ns:[n]});}
   return g;
 }
 async function startFollow(){
@@ -1373,6 +1382,7 @@ async function startFollow(){
   if(mode!=='idle'||starting)return;
   if(mt)await micTest();
   if(!song.notes.length){pstatus('Laad eerst een stuk of kies het voorbeeld.',true);return;}
+  for(const n of song.notes)delete n._ok;
   const lp=(loopOn&&loop)?{a:loop.a,b:loop.b}:null;let start=lp?lp.a:view.head;
   let groups=fwGroups(start,lp);if(!lp&&!groups.length){start=0;groups=fwGroups(0,null);}
   if(!groups.length){pstatus('Geen noten om te spelen. Staan beide handen op Dempen of Verbergen?',true);return;}
@@ -1380,9 +1390,9 @@ async function startFollow(){
   if(input==='midi'&&!(midiIn.length||window.__pnForceMidi)){pstatus('Er is geen digitale piano gekoppeld. Kies Microfoon of Toetsen op het scherm.',true);return;}
   const F={groups,i:0,rem:new Set(groups[0].ps),input,mic:null,lp,start,last:{p:-99,t:0},round:1,raf:0};
   if(input!=='screen')try{await withTimeout(unlock(),3000);}catch(e){}
-  try{if(input==='mic'){pstatus('Microfoon openen…');F.mic=await openMic({onOn:p=>fwHit(p),onFrame:(t,seg,mx)=>{$('lvlI').style.width=Math.min(100,Math.round(100*mx/0.08))+'%';}});$('meter').hidden=false;}}catch(e){micError(e);return;}
+  try{if(input==='mic'){pstatus('Microfoon openen…');F.mic=await openMic({onOn:p=>fwHit(p),onFrame:(t,seg,mx)=>{markHeard(seg);$('lvlI').style.width=Math.min(100,Math.round(100*mx/0.08))+'%';}});$('meter').hidden=false;}}catch(e){micError(e);return;}
   fw=F;mode='follow';midiHandler=input==='midi'?(p)=>fwHit(p):null;
-  $('fwBtn').textContent='Stop';$('pracBtn').classList.add('active');closePanels();
+  $('fwBtn').textContent='Stop oefenen';$('pracBtn').classList.add('active');closePanels();
   const tick=()=>{
     if(!fw||fw!==F)return;
     const tg=F.groups[Math.min(F.i,F.groups.length-1)].t,d=tg-view.head;
@@ -1394,17 +1404,20 @@ async function startFollow(){
   tick();
 }
 function fwHit(p){
-  const F=fw;if(!F||F.done)return;const now=performance.now();
+  const F=fw;if(!F||F.done||F.wait)return;const now=performance.now();
   if(F.input==='mic'&&now-F.last.t<250&&(p-F.last.p===12||p-F.last.p===19))return;   // boventoon van de vorige noot
   if(F.rem.has(p)){
-    F.rem.delete(p);F.last={p,t:now};flash[p]={until:now+260,color:C.ok};
+    F.rem.delete(p);F.last={p,t:now};flash[p]={until:now+450,color:C.ok};for(const n of F.groups[F.i].ns)if(n.p===p)n._ok=1;
     if(!F.rem.size){
-      F.i++;
-      if(F.i>=F.groups.length){
-        if(F.lp){F.i=0;F.round++;toast('Ronde '+(F.round-1)+' klaar. Opnieuw!',false,2500);}
-        else{F.done=true;toast('Klaar! Goed gespeeld.',false,4000);setTimeout(()=>{if(fw===F)endFollow(false);},1200);return;}
-      }
-      F.rem=new Set(F.groups[F.i].ps);
+      F.wait=true;
+      setTimeout(()=>{
+        if(fw!==F)return;F.wait=false;F.i++;
+        if(F.i>=F.groups.length){
+          if(F.lp){F.i=0;F.round++;for(const n of song.notes)delete n._ok;toast('Ronde '+(F.round-1)+' klaar. Opnieuw!',false,2500);}
+          else{F.done=true;toast('Klaar! Goed gespeeld.',false,4000);setTimeout(()=>{if(fw===F)endFollow(false);},1200);return;}
+        }
+        F.rem=new Set(F.groups[F.i].ps);
+      },420);
     }
   }else flash[p]={until:now+260,color:C.bad};
 }
@@ -1412,7 +1425,7 @@ function endFollow(abort){
   const F=fw;if(!F)return;fw=null;cancelAnimationFrame(F.raf);midiHandler=null;
   try{if(F.mic)F.mic.stop();}catch(e){}
   if(mode==='follow')mode='idle';
-  $('fwBtn').textContent='Wachten op jouw noot';$('pracBtn').classList.remove('active');$('meter').hidden=true;
+  $('fwBtn').textContent='Start oefenen';$('pracBtn').classList.remove('active');$('meter').hidden=true;
   if(abort)toast('');
   syncScrub();draw();
 }
