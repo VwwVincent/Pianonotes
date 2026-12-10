@@ -216,7 +216,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
       <button class="ic" id="loopBtn" type="button" aria-label="Stuk herhalen" title="Stuk herhalen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
       <button class="ic" id="metBtn" type="button" aria-label="Metronoom" title="Metronoom (aftellen): aan of uit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8l-2.2-16h-3.6z"/><path d="M12 17 16 7"/><circle cx="16" cy="7" r="1.3" fill="currentColor"/></svg></button>
       <button class="ic" id="sndBtn" type="button" aria-label="Geluid" title="Geluid: tonen en knoppen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12M10 4v16M16 8v8M22 11v2" transform="translate(-1 0)"/><circle cx="4" cy="14" r="1.6" fill="currentColor"/><circle cx="10" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="15" r="1.6" fill="currentColor"/></svg></button>
-      <button class="ic" id="pracBtn" type="button" hidden aria-label="Oefenen" title="Oefenen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></button>
+      <button class="ic" id="pracBtn" type="button" aria-label="Oefenen" title="Oefenen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></button>
     </div>
     <input id="scrub" type="range" min="0" max="0" value="0" step="0.05" aria-label="Positie in het stuk">
   </div>
@@ -239,6 +239,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
  </div>
 </div>
 
+<div class="modal" id="micAsk" hidden><div class="mbox" role="alertdialog" aria-labelledby="maText"><p id="maText"><b>Microfoon gebruiken?</b><br>Vivace luistert naar je piano om te controleren of je de juiste noten speelt. Er wordt niets opgenomen of verstuurd; het geluid wordt alleen op dit toestel geanalyseerd. Daarna vraagt je browser nog zelf om toestemming.</p><div class="mrow"><button type="button" id="maNo">Nee, bedankt</button><button type="button" id="maYes" class="primary">Toestaan</button></div></div></div>
 <div class="modal" id="confirmDel" hidden><div class="mbox" role="alertdialog" aria-labelledby="cdText"><p id="cdText"></p><div class="mrow"><button type="button" id="cdNo">Annuleer</button><button type="button" id="cdYes" class="danger">Wis</button></div></div></div>
 <div class="scrim" id="scrim" hidden></div>
 
@@ -320,20 +321,25 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
       <div class="row" style="margin-top:8px"><input id="presetName" type="text" placeholder="Naam van je preset" aria-label="Naam van je preset" maxlength="30"><button type="button" id="presetSave">Bewaar</button></div></div>
     <button type="button" id="thReset" class="linkbtn">Standaardkleuren</button>
   </details>
-  <p class="ver"><span id="ver">versie 30</span></p>
+  <p class="ver"><span id="ver">versie 32</span></p>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
   <h2>Oefenen <button class="ic" id="pracClose" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
   <p class="note" style="margin-bottom:12px">Je speelt de noten die op dat moment aan staan (L en R bovenaan) op de toetsen onderaan het scherm, of op een gekoppelde digitale piano als je browser MIDI ondersteunt (Safari op iPad doet dat niet). Is er een stuk gekozen om te herhalen, dan oefen je dat telkens opnieuw met een score per ronde.</p>
   <div class="row">
+    <button id="fwBtn" class="primary" type="button" style="padding:12px 22px;font-size:16px">Wachten op jouw noot</button>
+  </div>
+  <p class="note" style="margin:6px 0 12px">De rol blijft staan tot jij de juiste noot speelt (op je piano, via de microfoon of op de toetsen op het scherm) en scrolt dan door naar de volgende.</p>
+  <div class="row">
     <button id="prac" class="primary" type="button" style="padding:12px 22px;font-size:16px">Start oefenen</button>
   </div>
   <h3>Hoe speel je?</h3>
   <div class="row">
     <label class="sl" for="inSel"><span>Invoer</span>
-      <select id="inSel"><option value="auto">Automatisch</option><option value="midi">Digitale piano (MIDI)</option><option value="screen">Toetsen op het scherm</option></select></label>
+      <select id="inSel"><option value="auto">Automatisch</option><option value="mic">Microfoon (luistert naar je piano)</option><option value="midi">Digitale piano (MIDI)</option><option value="screen">Toetsen op het scherm</option></select></label>
     <button id="midi" type="button">Digitale piano koppelen</button>
+    <button id="micTest" type="button">Test microfoon</button>
   </div>
   <p class="note" style="margin-top:8px"><span id="inTag">Invoer: automatisch</span></p>
   <div class="meter" id="meter" hidden><i id="lvlI"></i></div>
@@ -592,12 +598,13 @@ const C={};
 let _colT=0;function colors(force){const nw=performance.now();if(!force&&nw-_colT<400)return;_colT=nw;const s=getComputedStyle(document.documentElement);for(const k of ['bg','surface','ink','muted','line','accent','accent-ink','ok','bad','warn','roll','rollb','keyw','keyb','note','note2'])C[k]=s.getPropertyValue('--'+k).trim();}
 const BLACK=[1,3,6,8,10], WB=[0,0,1,1,2,3,3,4,4,5,5,6];
 const isBlack=p=>BLACK.includes(((p%12)+12)%12);
+var fw=null;
 let toastTimer=null;
 function toast(t,err,ms){
   const el=$('toast');
   if(!t){el.hidden=true;return;}
   $('toastT').textContent=t;el.classList.toggle('err',!!err);el.hidden=false;
-  $('stopPrac').hidden=!(typeof pr!=='undefined'&&pr);
+  $('stopPrac').hidden=!((typeof pr!=='undefined'&&pr)||fw);
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true;},ms||(err?7000:4500));
 }
 const panelOpen=()=>document.querySelector('.panel.open');
@@ -973,6 +980,7 @@ function seek(t){
 }
 async function play(){
   if(mode==='play'){stopAll();return;}
+  if(fw)endFollow(true);
   if(mode!=='idle'&&!pr&&!live&&!mt){mode='idle';}   // vastgelopen toestand herstellen
   if(starting&&Date.now()-startedAt>4000)starting=false;
   if(mode!=='idle'||starting)return;
@@ -1188,7 +1196,14 @@ async function analyze(){
 }
 
 /* ---------- microfoon ---------- */
+function askMic(){
+  try{if(localStorage.getItem('pianonoten.micok')==='1')return Promise.resolve(true);}catch(e){}
+  return new Promise(res=>{const m=$('micAsk');m.hidden=false;
+    const done=v=>{m.hidden=true;$('maYes').onclick=$('maNo').onclick=null;if(v)try{localStorage.setItem('pianonoten.micok','1');}catch(e){}res(v);};
+    $('maYes').onclick=()=>done(true);$('maNo').onclick=()=>done(false);});
+}
 async function openMic(cb){
+  if(!(await askMic())){const e=new Error('geweigerd');e.name='NotAllowedError';throw e;}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('geen microfoon');
   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   const c=ctx(),src=c.createMediaStreamSource(stream),proc=c.createScriptProcessor(2048,1,1),mute=c.createGain();mute.gain.value=0;
@@ -1265,7 +1280,7 @@ async function micTest(){
 }
 function resolveInput(){
   const sel=$('inSel').value,hasMidi=midiIn.length>0||!!window.__pnForceMidi;
-  return sel==='auto'?(hasMidi?'midi':'screen'):sel;
+  return sel==='auto'?(hasMidi?'midi':(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?'mic':'screen')):sel;
 }
 async function startPractice(){
   if(pr){endPractice(true);return;}
@@ -1324,6 +1339,62 @@ function addPlayed(p,t,a){
   if(!pr)return;pr.played.push({p,t,a});
   const ok=pr.targets.some(n=>n.p===p&&Math.abs(n.t0-t)<=tol(pr));
   flash[p]={until:performance.now()+260,color:ok?C.ok:C.bad};
+}
+/* ---------- wachten op jouw noot ---------- */
+function fwGroups(start,lp){
+  const ns=song.notes.filter(n=>hmode(n)==='on'&&n.t0>=start-0.01&&(!lp||n.t0<lp.b-0.01)).sort((a,b)=>a.t0-b.t0),g=[];
+  for(const n of ns){const l=g[g.length-1];if(l&&n.t0-l.t<0.05)l.ps.add(n.p);else g.push({t:n.t0,ps:new Set([n.p])});}
+  return g;
+}
+async function startFollow(){
+  if(fw){endFollow(true);return;}
+  if(mode==='play')stopAll();
+  if(pr)endPractice(true);
+  if(mode!=='idle'||starting)return;
+  if(mt)await micTest();
+  if(!song.notes.length){pstatus('Laad eerst een stuk of kies het voorbeeld.',true);return;}
+  const lp=(loopOn&&loop)?{a:loop.a,b:loop.b}:null;let start=lp?lp.a:view.head;
+  let groups=fwGroups(start,lp);if(!lp&&!groups.length){start=0;groups=fwGroups(0,null);}
+  if(!groups.length){pstatus('Geen noten om te spelen. Staan beide handen op Dempen of Verbergen?',true);return;}
+  const input=resolveInput();
+  if(input==='midi'&&!(midiIn.length||window.__pnForceMidi)){pstatus('Er is geen digitale piano gekoppeld. Kies Microfoon of Toetsen op het scherm.',true);return;}
+  const F={groups,i:0,rem:new Set(groups[0].ps),input,mic:null,lp,start,last:{p:-99,t:0},round:1,raf:0};
+  if(input!=='screen')try{await withTimeout(unlock(),3000);}catch(e){}
+  try{if(input==='mic'){pstatus('Microfoon openen…');F.mic=await openMic({onOn:p=>fwHit(p),onFrame:(t,seg,mx)=>{$('lvlI').style.width=Math.min(100,Math.round(100*mx/0.08))+'%';}});$('meter').hidden=false;}}catch(e){micError(e);return;}
+  fw=F;mode='follow';midiHandler=input==='midi'?(p)=>fwHit(p):null;
+  $('fwBtn').textContent='Stop';$('pracBtn').classList.add('active');closePanels();
+  const tick=()=>{
+    if(!fw||fw!==F)return;
+    const tg=F.groups[Math.min(F.i,F.groups.length-1)].t,d=tg-view.head;
+    if(Math.abs(d)<0.004)view.head=tg;else view.head+=d*0.2;
+    follow(view.head);
+    if(!F.done)pstatus('Speel: '+[...F.rem].sort((a,b)=>a-b).map(nm).join(' + ')+'  ('+(F.i+1)+'/'+F.groups.length+')');
+    F.raf=requestAnimationFrame(tick);
+  };
+  tick();
+}
+function fwHit(p){
+  const F=fw;if(!F||F.done)return;const now=performance.now();
+  if(F.input==='mic'&&now-F.last.t<250&&(p-F.last.p===12||p-F.last.p===19))return;   // boventoon van de vorige noot
+  if(F.rem.has(p)){
+    F.rem.delete(p);F.last={p,t:now};flash[p]={until:now+260,color:C.ok};
+    if(!F.rem.size){
+      F.i++;
+      if(F.i>=F.groups.length){
+        if(F.lp){F.i=0;F.round++;toast('Ronde '+(F.round-1)+' klaar. Opnieuw!',false,2500);}
+        else{F.done=true;toast('Klaar! Goed gespeeld.',false,4000);setTimeout(()=>{if(fw===F)endFollow(false);},1200);return;}
+      }
+      F.rem=new Set(F.groups[F.i].ps);
+    }
+  }else flash[p]={until:now+260,color:C.bad};
+}
+function endFollow(abort){
+  const F=fw;if(!F)return;fw=null;cancelAnimationFrame(F.raf);midiHandler=null;
+  try{if(F.mic)F.mic.stop();}catch(e){}
+  if(mode==='follow')mode='idle';
+  $('fwBtn').textContent='Wachten op jouw noot';$('pracBtn').classList.remove('active');$('meter').hidden=true;
+  if(abort)toast('');
+  syncScrub();draw();
 }
 function endPractice(abort){
   const P=pr;if(!P)return;pr=null;cancelAnimationFrame(P.raf);midiHandler=null;
@@ -1526,9 +1597,11 @@ $('exportJson').addEventListener('click',exportJson);
 $('busyStop').addEventListener('click',()=>{if(readCtl)readCtl.abort();});
 $('demo').addEventListener('click',()=>{if(mode==='idle')loadExample();});
 $('midi').addEventListener('click',connectMidi);
+$('micTest').addEventListener('click',micTest);
 $('play').addEventListener('click',play);
 $('toStart').addEventListener('click',()=>{if(pr)endPractice(true);stopAll();view.head=0;syncScrub();draw();});
 $('prac').addEventListener('click',startPractice);
+$('fwBtn').addEventListener('click',startFollow);
 $('export').addEventListener('click',exportMidi);
 $('bpm').addEventListener('input',e=>{$('bpmV').textContent=e.target.value;if(mode==='idle')setTempo(+e.target.value);});
 $('aiOn').addEventListener('change',()=>{if(song.mono&&mode==='idle')analyze();});
@@ -1586,7 +1659,7 @@ $('loopBtn').addEventListener('click',()=>{
   else{loopOn=!loopOn;toast(loopOn?'Herhalen aan: '+loopLabel():'Herhalen uit',false,2500);if(mode==='play')startPlayback(view.head);}
   updateLoopUI();draw();
 });
-$('stopPrac').addEventListener('click',()=>{if(pr)endPractice(true);toast('');});
+$('stopPrac').addEventListener('click',()=>{if(pr)endPractice(true);if(fw)endFollow(true);toast('');});
 $('songSel').addEventListener('change',e=>{
   const v=e.target.value;
   if(v==='add'){$('upBox').hidden=false;syncSongSel();return;}$('upBox').hidden=true;
@@ -1610,7 +1683,7 @@ cv.addEventListener('pointerdown',e=>{
     let hit=null;
     for(let p=range.lo;p<=range.hi&&!hit;p++){if(!isBlack(p))continue;const k=L.gm.X(p);if(x>=k.x&&x<=k.x+k.w&&y<=L.rollH+L.kbH*0.62)hit=p;}
     for(let p=range.lo;p<=range.hi&&hit==null;p++){if(isBlack(p))continue;const k=L.gm.X(p);if(x>=k.x&&x<k.x+k.w)hit=p;}
-    if(hit!=null){withTimeout(unlock(),1500).then(()=>{try{newBusIfNone();voice(hit,ctx().currentTime+0.03,0.8,90);}catch(e){}});if(pr&&pr.input==='screen'&&pr.state==='run')addPlayed(hit,pr.start+(performance.now()-pr.goWall)/1000*pr.speed,1);else flash[hit]={until:performance.now()+300,color:C.accent};draw();setTimeout(draw,320);}
+    if(hit!=null){withTimeout(unlock(),1500).then(()=>{try{newBusIfNone();voice(hit,ctx().currentTime+0.03,0.8,90);}catch(e){}});if(fw&&fw.input==='screen')fwHit(hit);else if(pr&&pr.input==='screen'&&pr.state==='run')addPlayed(hit,pr.start+(performance.now()-pr.goWall)/1000*pr.speed,1);else flash[hit]={until:performance.now()+300,color:C.accent};draw();setTimeout(draw,320);}
     return;
   }
   if(mode!=='idle'&&mode!=='play')return;
