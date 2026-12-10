@@ -173,10 +173,11 @@ details.mi>summary::-webkit-details-marker{display:none}
 select,select.songsel,input[type=text]{border-radius:24px!important;padding-left:18px!important;padding-right:18px!important;min-height:46px}
 select{-webkit-appearance:none;appearance:none;padding-right:40px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
 select.songsel{padding-top:0;padding-bottom:0}
-#splash{position:fixed;inset:0;z-index:1000;background:#15171a;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .8s ease;cursor:pointer}
+#splash{position:fixed;inset:0;z-index:1000;background:#1c1e22;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vmin,34px);opacity:1;transition:opacity .8s ease;cursor:pointer;padding:24px;text-align:center}
 #splash.out{opacity:0;pointer-events:none}
-#splash img{width:100%;height:100%;object-fit:cover;display:block}
-@media (orientation:portrait){#splash img{object-fit:contain}}
+#splash img{width:min(58vmin,360px);height:auto;display:block;filter:drop-shadow(0 14px 40px rgba(0,0,0,.55))}
+#splash b{display:block;font:600 clamp(22px,4.2vmin,32px)/1.2 var(--f-body,system-ui,sans-serif);letter-spacing:.06em;color:#f2ece1}
+#splash small{display:block;margin-top:6px;font:400 clamp(12px,2.2vmin,15px)/1.3 var(--f-body,system-ui,sans-serif);color:#9a9da3;letter-spacing:.02em}
 
 .songbtn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 18px;border-radius:24px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 16px var(--f-body);text-align:left}
 .songbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.songbtn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.songbtn[aria-expanded=true] svg{transform:rotate(180deg)}
@@ -197,7 +198,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 .mrow button.danger{background:var(--bad,#d23b3b);border-color:var(--bad,#d23b3b);color:#fff}
 </style>
 
-<div id="splash" aria-hidden="true"><img src="splash.jpg" alt=""></div>
+<div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -321,7 +322,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
       <div class="row" style="margin-top:8px"><input id="presetName" type="text" placeholder="Naam van je preset" aria-label="Naam van je preset" maxlength="30"><button type="button" id="presetSave">Bewaar</button></div></div>
     <button type="button" id="thReset" class="linkbtn">Standaardkleuren</button>
   </details>
-  <p class="ver"><span id="ver">versie 32</span></p>
+  <p class="ver"><span id="ver">versie 34</span></p>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
@@ -1229,7 +1230,17 @@ async function openMic(cb){
   src.connect(proc);proc.connect(mute);mute.connect(c.destination);
   return {seg,now:()=>(tot-fresh)/SR,stop:()=>{try{proc.onaudioprocess=null;src.disconnect();proc.disconnect();stream.getTracks().forEach(t=>t.stop());}catch(e){}seg.flush();}};
 }
-function micError(e){pstatus((e&&e.name==='NotAllowedError')?'De microfoon is geweigerd of geblokkeerd. Sta de microfoon toe in je browser.':'Een microfoon is hier niet beschikbaar. Open de app via het eigen webadres in je browser, kies bij Invoer \'Toetsen op het scherm\', of gebruik een bestand.',true);}
+function micError(e){
+  const inFrame=(()=>{try{return window.self!==window.top;}catch(_){return true;}})();
+  const det=' ['+((e&&e.name)||'fout')+(window.isSecureContext?'':', niet beveiligd')+(inFrame?', in Claude':'')+']';
+  let m;
+  if(inFrame)m='De microfoon werkt niet binnen Claude. Open de app rechtstreeks in Safari via het GitHub-webadres (vwwvincent.github.io/Pianonotes/Pianonoten/), of kies bij Invoer Toetsen op het scherm.';
+  else if(e&&e.name==='NotAllowedError')m='De microfoon is geweigerd of geblokkeerd. iPad: Instellingen > Safari > Microfoon > Sta toe (of Vraag), of tik op het aA-symbool in de adresbalk > Website-instellingen > Microfoon > Sta toe. Laad daarna de pagina opnieuw.';
+  else if(e&&e.name==='NotFoundError')m='Er is geen microfoon gevonden op dit toestel.';
+  else if(e&&e.name==='NotReadableError')m='De microfoon is bezig in een andere app. Sluit die en probeer opnieuw.';
+  else m='Een microfoon is hier niet beschikbaar. Open de app via het eigen webadres in Safari (niet vanuit een andere app), of kies bij Invoer Toetsen op het scherm.';
+  pstatus(m+det,true);
+}
 let live=null;
 async function toggleLive(){
   if(live){
