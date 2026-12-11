@@ -332,7 +332,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
       <div class="row" style="margin-top:8px"><input id="presetName" type="text" placeholder="Naam van je preset" aria-label="Naam van je preset" maxlength="30"><button type="button" id="presetSave">Bewaar</button></div></div>
     <button type="button" id="thReset" class="linkbtn">Standaardkleuren</button>
   </details>
-  <p class="ver"><span id="ver">versie 41</span></p>
+  <p class="ver"><span id="ver">versie 43</span></p>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
@@ -631,6 +631,7 @@ function closePop(){$('popLoop').hidden=true;$('popSpeed').hidden=true;$('speedB
 function fmt(t){t=Math.max(0,t);const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0');}
 
 /* ---------- geluid: elke keer ontgrendelen ---------- */
+const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let ac=null,master=null,an=null,wave=null,bus=null,fx=null;
 /* ---------- geluidsinstellingen ---------- */
 const TONES={
@@ -669,8 +670,9 @@ function ctx(){
     hs.connect(cv2);cv2.connect(wet);wet.connect(comp);
     comp.connect(an);an.connect(ac.destination);master=gn;fx={gn,ls,hs,wet};applySound();
     try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
-    try{const a=document.createElement('audio');a.setAttribute('playsinline','');a.loop=true;
-      a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';a.volume=0.01;window.__keep=a;}catch(e){}
+    /* alleen op iPhone/iPad: een stille lus houdt de geluidssessie wakker. Op een Mac veroorzaakte dit hapering van de hele browser. */
+    if(IS_IOS&&!window.__keep)try{const a=document.createElement('audio');a.setAttribute('playsinline','');a.loop=true;
+      a.src='data:audio/wav;base64,UklGRmQfAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAfAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';a.volume=0.01;window.__keep=a;}catch(e){}
     const me=ac;ac.onstatechange=()=>{if(ac===me&&me.state!=='running'&&mode==='play')status('Het geluid is onderbroken. Tik opnieuw op Afspelen.',true);};
   }
   if(ac.state!=='running'){try{ac.resume();}catch(e){}}
@@ -946,8 +948,8 @@ function stopAll(){
   setPlayIcon(false);draw();
 }
 function clickAt(w,accent){const c=ctx(),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=accent?1500:1000;g.gain.setValueAtTime(0.0001,w);g.gain.exponentialRampToValueAtTime(accent?0.5:0.32,w+0.003);g.gain.exponentialRampToValueAtTime(0.0001,w+0.06);o.connect(g);g.connect(bus);o.start(w);o.stop(w+0.08);}
-let metOn=true;try{metOn=localStorage.getItem('pianonoten.metro')!=='0';}catch(e){}
-function startPlayback(from,countIn){countIn=countIn&&metOn;
+let metMode='count';try{const m=localStorage.getItem('pianonoten.metro');metMode=m==='0'?'off':m==='2'?'cont':'count';}catch(e){}
+function startPlayback(from,countIn){countIn=countIn&&metMode!=='off';
   const c=ctx(),orig=$('src').value==='orig'&&song.buf;let speed=orig?1:speedFactor();
   const lp=(loopOn&&loop)?{a:loop.a,b:loop.b}:null;
   if(lp&&(from>=lp.b-0.05||from<lp.a-0.05))from=lp.a;
@@ -964,13 +966,23 @@ function startPlayback(from,countIn){countIn=countIn&&metOn;
     const firstIdx=a=>{const i=song.notes.findIndex(n=>n.t1>a);return i<0?song.notes.length:i;};
     pl.idx=firstIdx(from);
     pl.retime=()=>{const now=c.currentTime;if(now<t0)return false;const t=pl.curT!=null?pl.curT:cur,ns=speedFactor();base=now;cur=t;speed=ns;pl.speed=ns;pl.segs.push({w:now,s:t});if(pl.segs.length>6)pl.segs.shift();return true;};
+    const bt=song.hasBeats?(4/song.sig.den)*60/song.bpm:0,bpb=song.hasBeats?song.sig.num:4;
     pl.timer=setInterval(()=>{
       if(!pl)return;const ahead=c.currentTime+0.3;
+      if(metMode==='cont'&&bt>0){
+        for(let g=0;g<64;g++){
+          if(pl.nb==null)pl.nb=Math.ceil((cur-1e-6)/bt)*bt;
+          if(lp&&pl.nb>=lp.b-1e-6)break;
+          const w=wallOf(pl.nb);if(w>=ahead)break;
+          if(w>=c.currentTime-0.02)clickAt(Math.max(w,c.currentTime),Math.round(pl.nb/bt)%bpb===0);
+          pl.nb+=bt;
+        }
+      }
       for(let guard=0;guard<500;guard++){
         const n=song.notes[pl.idx];
         if(n&&n.t1<=cur){pl.idx++;continue;}
         if(lp&&(!n||n.t0>=lp.b)){
-          if(wallOf(lp.b)<=ahead){base=wallOf(lp.b);cur=lp.a;pl.segs.push({w:base,s:cur});if(pl.segs.length>6)pl.segs.shift();pl.idx=firstIdx(cur);continue;}
+          if(wallOf(lp.b)<=ahead){base=wallOf(lp.b);cur=lp.a;pl.nb=null;pl.segs.push({w:base,s:cur});if(pl.segs.length>6)pl.segs.shift();pl.idx=firstIdx(cur);continue;}
           break;
         }
         if(!n){if(wallOf(song.dur)<c.currentTime)stopAll();break;}
@@ -991,7 +1003,7 @@ function startPlayback(from,countIn){countIn=countIn&&metOn;
     else view.head=t;
     pl.raf=requestAnimationFrame(loopFn);pl.lastF=performance.now();try{draw();}catch(e){}if(!scrubbing)$('scrub').value=Math.min(t,+$('scrub').max);
   };loopFn();
-  const my=pl;my.guard=setInterval(()=>{if(pl!==my){clearInterval(my.guard);return;}if(performance.now()-(my.lastF||0)>250){cancelAnimationFrame(my.raf);loopFn();}},250);
+  const my=pl;my.guard=setInterval(()=>{if(pl!==my){clearInterval(my.guard);return;}if(document.hidden)return;if(performance.now()-(my.lastF||0)>250){cancelAnimationFrame(my.raf);loopFn();}},250);
 }
 function seek(t){
   view.head=Math.max(0,Math.min(song.dur,t));
@@ -1457,6 +1469,7 @@ function fwHit(p,fast){
 }
 function endFollow(abort){
   const F=fw;if(!F)return;fw=null;cancelAnimationFrame(F.raf);midiHandler=null;
+  if(abort)for(const n of song.notes)delete n._ok;
   try{if(F.mic)F.mic.stop();}catch(e){}
   if(mode==='follow')mode='idle';
   $('fwBtn').textContent='Start oefenen';$('pracBtn').classList.remove('active');$('meter').hidden=true;
@@ -1710,8 +1723,17 @@ $('pracBtn').addEventListener('click',()=>openPanel('prac'));
 $('menuClose').addEventListener('click',closePanels);$('pracClose').addEventListener('click',closePanels);$('scrim').addEventListener('click',closePanels);$('scrim').addEventListener('pointerdown',e=>{e.preventDefault();closePanels();});
 addEventListener('keydown',e=>{if(e.key==='Escape'){closePanels();closePop();}});
 /* ---------- metronoom aan/uit ---------- */
-(function(){const b=$('metBtn');const upd=()=>{b.classList.toggle('active',metOn);b.setAttribute('aria-pressed',metOn);};upd();
-  b.addEventListener('click',e=>{e.stopPropagation();metOn=!metOn;try{localStorage.setItem('pianonoten.metro',metOn?'1':'0');}catch(_){}upd();toast(metOn?'Metronoom aan: eerst een maat aftellen':'Metronoom uit',false,2000);});})();
+(function(){
+  const b=$('metBtn'),BASE='<path d="M8 21h8l-2.2-16h-3.6z"/><path d="M12 17 16 7"/><circle cx="16" cy="7" r="1.3" fill="currentColor"/>',
+    NUM='<g fill="currentColor" stroke="none" opacity=".5" font-size="9.5" font-weight="800" text-anchor="middle" style="font-family:system-ui,sans-serif"><text x="4.5" y="14.5">3</text><text x="12" y="10">2</text><text x="19.5" y="14.5">1</text></g>';
+  const TXT={off:'Metronoom uit',count:'Metronoom: alleen aftellen (3, 2, 1) voor je begint',cont:'Metronoom: loopt door tijdens het spelen'};
+  const upd=()=>{b.classList.toggle('active',metMode!=='off');b.setAttribute('aria-pressed',metMode!=='off');
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(metMode==='count'?NUM:'')+BASE+'</svg>';b.title=TXT[metMode]+' (tik om te wisselen)';b.setAttribute('aria-label',TXT[metMode]);};
+  upd();
+  b.addEventListener('click',e=>{e.stopPropagation();metMode=metMode==='off'?'count':metMode==='count'?'cont':'off';
+    try{localStorage.setItem('pianonoten.metro',metMode==='off'?'0':metMode==='cont'?'2':'1');}catch(_){}upd();toast(TXT[metMode],false,2600);
+    if(mode==='play'&&pl)pl.nb=null;});
+})();
 /* ---------- geluidspaneel ---------- */
 (function(){
   const tn=$('tones'),kb=$('knobs'),vals={},arcs={};
@@ -1907,7 +1929,7 @@ renderLib();updateLoopUI();
   if(pick){const v=pick.v;if(v==='demo')loadExample();else if(v.startsWith('def:'))openDefault(+v.slice(4));else{const it=(libLoad()||[]).find(x=>'id:'+x.id===v);if(it)openLibSong(it);}}
   renderSongList();
 })();;toast('');
-window.__pn={snd:()=>SND,get metOn(){return metOn;},get range(){return range;},setSnap,loopLabel,get snap(){return snapUnit;},song,view,handMode,cycleHand,barTap,clearLoop,get loop(){return loop;},setLoop,parseMidi,get practice(){return practice;},get mode(){return mode;},state:()=>ac&&ac.state,level:()=>{if(!an)return -1;const d=new Float32Array(an.fftSize);an.getFloatTimeDomainData(d);return Math.max(...d.map(Math.abs));},midi:(p,v)=>{if(midiHandler)midiHandler(p,performance.now(),v||90);},normalize:normalizeScore,setNotes};
+window.__pn={snd:()=>SND,get metOn(){return metMode!=='off';},get metMode(){return metMode;},get range(){return range;},setSnap,loopLabel,get snap(){return snapUnit;},song,view,handMode,cycleHand,barTap,clearLoop,get loop(){return loop;},setLoop,parseMidi,get practice(){return practice;},get mode(){return mode;},state:()=>ac&&ac.state,level:()=>{if(!an)return -1;const d=new Float32Array(an.fftSize);an.getFloatTimeDomainData(d);return Math.max(...d.map(Math.abs));},midi:(p,v)=>{if(midiHandler)midiHandler(p,performance.now(),v||90);},normalize:normalizeScore,setNotes};
 })();
 </script>
 <script>
