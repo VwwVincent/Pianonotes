@@ -1,0 +1,1 @@
+Pianosamples: Salamander Grand Piano V3 (Yamaha C5) door Alexander Holm, CC BY 3.0 / publiek domein sinds 2022. mp3-versie (1 aanslagsterkte) uit npm-pakket @audio-samples/piano-mp3-velocity8 (MIT).
