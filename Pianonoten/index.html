@@ -162,15 +162,16 @@ input.wide{width:100%;height:40px;accent-color:var(--accent)}
 .panel.open{transform:none;visibility:visible}
 .panel.left{right:auto;left:0;border-left:none;border-right:1px solid var(--line);transform:translateX(-105%)}
 .panel.left.open{transform:none}
-#menuPanel{display:flex;flex-direction:column}
+#menuPanel{display:flex;flex-direction:column;padding-bottom:calc(2px + env(safe-area-inset-bottom,0px))}
 #menuPanel>*{flex-shrink:0}
 #menuPanel .infobar{margin-top:auto}
 .panel h2{font:600 17px var(--f-head);margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
 .panel h3{font:600 13px var(--f-head);margin:18px 0 8px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .songsel{width:100%;font-size:16px;padding:12px}
 .ver{font-size:12px;color:var(--muted);margin-top:18px}
-.infobar{position:sticky;bottom:0;margin:22px -2px 0;padding:4px 2px calc(8px + env(safe-area-inset-bottom,0px));background:var(--surface)}
-.infobar button{border:0;background:transparent;color:var(--muted);padding:10px 4px;font-size:14px;cursor:pointer;-webkit-appearance:none;appearance:none}
+#status:empty{display:none}
+.infobar{margin:22px -2px 0;padding:2px 2px calc(2px + env(safe-area-inset-bottom,0px));background:var(--surface)}
+.infobar button{border:0;background:transparent;color:var(--muted);padding:8px 4px;font-size:14px;cursor:pointer;-webkit-appearance:none;appearance:none}
 .infobar button:active{color:var(--ink)}
 #infoScr{background:rgba(8,10,14,.72)!important}
 #infoScr b,#infoScr small{text-shadow:0 1px 8px rgba(0,0,0,.7)}
@@ -190,6 +191,7 @@ select.songsel{padding-top:0;padding-bottom:0}
 #splash,#infoScr{position:fixed;inset:0;z-index:1000;background:#1c1e22;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vmin,34px);opacity:1;transition:opacity .8s ease;cursor:pointer;padding:24px;text-align:center}
 #splash.out,#infoScr.out{opacity:0;pointer-events:none}
 #splash{background:rgba(8,10,14,.72)!important;isolation:isolate}
+#splash:not(.ready)>*{visibility:hidden}
 #splash::before{content:'';position:absolute;inset:0;z-index:-1;background:#1c1e22;opacity:1;transition:opacity 1s ease;will-change:opacity}
 #splash.clear::before{opacity:0}
 #splash img,#infoScr img{width:min(58vmin,360px);height:auto;display:block;filter:drop-shadow(0 14px 40px rgba(0,0,0,.55))}
@@ -223,7 +225,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 58</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 63</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -277,9 +279,6 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
   <span class="note">Nummer</span>
   <button type="button" id="songBtn" class="songbtn" aria-haspopup="dialog"><span id="songBtnT">Kies een nummer</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <select id="songSel" hidden aria-hidden="true" tabindex="-1"></select>
-  <label class="tg"><input type="checkbox" id="scrollSnd" checked><span>Noten horen bij scrollen</span></label>
-  <label class="tg"><input type="checkbox" id="keyLet"><span>Lettertjes op de toetsen</span></label>
-  <label class="tg"><input type="checkbox" id="keepAwake" checked><span>Scherm aan laten</span></label>
   <span id="srcTag" hidden></span>
 
   <div class="upbox" id="upBox" hidden>
@@ -350,6 +349,13 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
     <div class="pl2"><span class="note">Presets</span><div class="presets" id="presets"></div>
       <div class="row" style="margin-top:8px"><input id="presetName" type="text" placeholder="Naam van je preset" aria-label="Naam van je preset" maxlength="30"><button type="button" id="presetSave">Bewaar</button></div></div>
     <button type="button" id="thReset" class="linkbtn">Standaardkleuren</button>
+  </details>
+  <details id="setBox" class="mi"><summary>Instellingen</summary>
+    <label class="tg"><input type="checkbox" id="scrollSnd" checked><span>Noten horen bij scrollen</span></label>
+    <label class="tg"><input type="checkbox" id="keyLet"><span>Lettertjes op de toetsen</span></label>
+    <label class="tg"><input type="checkbox" id="keepAwake" checked><span>Scherm aan laten</span></label>
+    <button type="button" id="resetApp" class="linkbtn" style="margin-top:10px">Reset de app</button>
+    <p class="note" id="resetNote" style="margin:4px 0 0">Zet alle instellingen terug naar standaard. Je nummers blijven bewaard.</p>
   </details>
   <div class="infobar"><button type="button" id="infoBtn">Info</button></div>
 </aside>
@@ -644,7 +650,8 @@ function pstatus(t,err){const e=$('pstatus');e.textContent=t||'';e.className=err
 function setTag(t){$('srcTag').textContent=t;$('songTitle').textContent=t;try{renderSongList();}catch(e){}}
 function setPlayIcon(on){const b=$('play');b.innerHTML=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>';b.setAttribute('aria-label',on?'Pauze':'Afspelen');b.title=on?'Pauze':'Afspelen';}
 function openPanel(n){closePop();for(const p of document.querySelectorAll('.panel'))p.classList.remove('open');$(n==='menu'?'menuPanel':'pracPanel').classList.add('open');$('scrim').hidden=false;}
-function closePanels(){for(const p of document.querySelectorAll('.panel'))p.classList.remove('open');$('scrim').hidden=true;}
+function closePanels(){const mp=$('menuPanel'),was=mp&&mp.classList.contains('open');for(const p of document.querySelectorAll('.panel'))p.classList.remove('open');$('scrim').hidden=true;
+  if(was)setTimeout(()=>{if(!mp.classList.contains('open'))for(const d of mp.querySelectorAll('details'))d.open=false;},350);}
 function openLoopPop(){closePanels();$('popSnd').hidden=true;$('sndBtn').classList.remove('active');$('popSpeed').hidden=true;$('speedBtn').classList.remove('active');$('popLoop').hidden=false;}
 function closePop(){$('popLoop').hidden=true;$('popSpeed').hidden=true;$('speedBtn').classList.remove('active');}
 function fmt(t){t=Math.max(0,t);const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0');}
@@ -852,7 +859,7 @@ function example(){
   [[48,0],[55,2],[48,4],[55,6],[48,8],[55,10],[55,12]].forEach(([p,b])=>out.push({p,s:b,d:1.8,h:'L'}));
   return out;
 }
-function loadExample(){setLast('demo');setNotes(beatNotes(example(),100),dispName('demo','Voorbeeld: Ode an die Freude'),{beats:true,bpm:100});status('Een voorbeeld staat klaar. Kies een ander nummer of laad een partituur, MIDI- of notenbestand.');$('songSel').value='demo';}
+function loadExample(){setLast('demo');setNotes(beatNotes(example(),100),dispName('demo','Voorbeeld: Ode an die Freude'),{beats:true,bpm:100});status('');$('songSel').value='demo';}
 
 /* ---------- tekenen ---------- */
 function keyGeom(W){
@@ -1681,8 +1688,8 @@ function refreshSongSel(){
   renderSongList();
 }
 function syncSongSel(){const t=$('srcTag').textContent,o=[...$('songSel').options].find(x=>x.textContent===t&&x.value&&x.value!=='add');$('songSel').value=o?o.value:'';renderSongList();}
-function openDefault(i){const d=DEFAULTS[i];if(!d)return;setLast('def:'+d.name);const dn=dispName('def:'+d.name,d.name),r=normalizeScore(d.data);setNotes(r.notes,dn,{beats:!r.secs,bpm:r.bpm,sig:r.sig});$('songSel').value='def:'+i;status('„'+dn+'” staat klaar. Tik op Afspelen.');}
-function openLibSong(it){setLast('id:'+it.id);const r=normalizeScore(it.data);setNotes(r.notes,it.name,{beats:!r.secs,bpm:r.bpm,sig:r.sig});$('saveName').value=it.name;$('songSel').value='id:'+it.id;status('„'+it.name+'” staat klaar.');}
+function openDefault(i){const d=DEFAULTS[i];if(!d)return;setLast('def:'+d.name);const dn=dispName('def:'+d.name,d.name),r=normalizeScore(d.data);setNotes(r.notes,dn,{beats:!r.secs,bpm:r.bpm,sig:r.sig});$('songSel').value='def:'+i;status('');}
+function openLibSong(it){setLast('id:'+it.id);const r=normalizeScore(it.data);setNotes(r.notes,it.name,{beats:!r.secs,bpm:r.bpm,sig:r.sig});$('saveName').value=it.name;$('songSel').value='id:'+it.id;status('');}
 
 
 /* ---------- nummerlijst (popup): alfabetisch, wissen, hernoemen ---------- */
@@ -1977,16 +1984,27 @@ $('presetSave').addEventListener('click',()=>{const n=($('presetName').value||''
   try{localStorage.setItem(PRK,JSON.stringify(UP));}catch(e){}$('presetName').value='';renderPresets();toast('Preset „'+n+'” bewaard',false,2000);});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 renderPresets();applyTheme();
-(function(){const sp=$('splash'),im=sp.querySelector('img');let done=false,cleared=false;const t1=Date.now();
+(function(){const sp=$('splash'),im=sp.querySelector('img');let done=false,cleared=false,t1=Date.now(),started=false;
   const end=()=>{if(done)return;done=true;sp.remove();};
   im.addEventListener('error',()=>{done=true;sp.remove();});
   const clear=()=>{if(done||cleared)return;cleared=true;sp.classList.add('clear');setTimeout(end,2300);};
   const go=()=>setTimeout(clear,Math.max(0,1000-(Date.now()-t1)));
-  if(SND.tone==='echt'&&(SAMP.state==='idle'||SAMP.state==='loading')){
-    const iv=setInterval(()=>{if(SAMP.state==='ready'||SAMP.state==='fail'){clearInterval(iv);go();}},100);
-    setTimeout(()=>{clearInterval(iv);go();},25000);
-  }else go();
+  const start=()=>{
+    if(SND.tone==='echt'&&(SAMP.state==='idle'||SAMP.state==='loading')){
+      const iv=setInterval(()=>{if(SAMP.state==='ready'||SAMP.state==='fail'){clearInterval(iv);go();}},100);
+      setTimeout(()=>{clearInterval(iv);go();},25000);
+    }else go();};
+  const ready=()=>{if(started||done)return;started=true;t1=Date.now();sp.classList.add('ready');start();};
+  const wait=()=>{try{const d=im.decode?im.decode():Promise.resolve();d.then(ready,ready);}catch(e){ready();}};
+  if(im.complete&&im.naturalWidth)wait();else im.addEventListener('load',wait);
+  setTimeout(ready,6000);
   sp.addEventListener('pointerdown',end);})();
+(function(){const b=$('resetApp');let armed=0,t=0;
+  b.addEventListener('click',()=>{
+    if(!armed){armed=1;b.textContent='Zeker? Tik nogmaals om te resetten';clearTimeout(t);t=setTimeout(()=>{armed=0;b.textContent='Reset de app';},4000);return;}
+    try{for(const k of ['sound','theme','hands','zoom','snap','echt','metro2','keylet2','scrollsnd','awake','micsens','micok'])localStorage.removeItem('pianonoten.'+k);}catch(e){}
+    try{endFollow(true);}catch(e){}try{stopAll();}catch(e){}
+    location.reload();});})();
 syncChips();
 (function(){const sc=$('infoScr');let t=0;
   function close(){sc.classList.add('out');clearTimeout(t);t=setTimeout(()=>{sc.hidden=true;},850);}
