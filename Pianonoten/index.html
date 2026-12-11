@@ -169,6 +169,26 @@ input.wide{width:100%;height:40px;accent-color:var(--accent)}
 .panel h3{font:600 13px var(--f-head);margin:18px 0 8px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .songsel{width:100%;font-size:16px;padding:12px}
 .ver{font-size:12px;color:var(--muted);margin-top:18px}
+.helprow{border-top:1px solid var(--line);padding:6px 0}
+.helprow button{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 2px;font:600 16px var(--f-head);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.helprow button span{font-size:22px;color:var(--muted)}
+#tour{position:fixed;inset:0;z-index:700;opacity:0;transition:opacity .35s ease}
+#tour.on{opacity:1}
+#tour .tspot{position:fixed;left:50%;top:50%;width:0;height:0;border-radius:16px;box-shadow:0 0 0 100vmax rgba(5,7,10,.74);transition:left .5s cubic-bezier(.3,.8,.3,1),top .5s cubic-bezier(.3,.8,.3,1),width .5s cubic-bezier(.3,.8,.3,1),height .5s cubic-bezier(.3,.8,.3,1);pointer-events:none}
+#tour .tspot::after{content:'';position:absolute;inset:-3px;border-radius:inherit;border:2px solid var(--accent);opacity:0;animation:tpulse 1.8s ease-out infinite}
+#tour .tspot.has::after{opacity:1}
+@keyframes tpulse{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.14,1.4);opacity:0}}
+#tour .tcard{position:fixed;width:min(340px,calc(100vw - 24px));box-sizing:border-box;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:18px 18px 14px;box-shadow:0 14px 44px rgba(0,0,0,.5);transition:left .5s cubic-bezier(.3,.8,.3,1),top .5s cubic-bezier(.3,.8,.3,1)}
+#tour .tbody{transition:opacity .18s ease,transform .18s ease}
+#tour .tbody.swap{opacity:0;transform:translateY(6px)}
+#tour h3{margin:0 0 6px;font:700 18px var(--f-head);color:var(--ink)}
+#tour p{margin:0 0 14px;font:400 14.5px/1.5 var(--f-body);color:var(--ink);opacity:.9}
+#tour .trow{display:flex;align-items:center;gap:8px}
+#tour .tcnt{flex:1;font-size:12px;color:var(--muted)}
+#tour button{min-height:42px;padding:0 18px;border-radius:21px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px var(--f-body);cursor:pointer}
+#tour button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#tour .tx{position:absolute;top:8px;right:8px;min-height:36px;width:36px;padding:0;border:0;font-size:20px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){#tour .tspot,#tour .tcard{transition:none}#tour .tspot::after{animation:none}}
 #status:empty{display:none}
 .infobar{margin:22px -2px 0;padding:2px 2px calc(2px + env(safe-area-inset-bottom,0px));background:var(--surface)}
 .infobar button{border:0;background:transparent;color:var(--muted);padding:8px 4px;font-size:14px;cursor:pointer;-webkit-appearance:none;appearance:none}
@@ -225,7 +245,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 63</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 66</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -357,7 +377,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
     <button type="button" id="resetApp" class="linkbtn" style="margin-top:10px">Reset de app</button>
     <p class="note" id="resetNote" style="margin:4px 0 0">Zet alle instellingen terug naar standaard. Je nummers blijven bewaard.</p>
   </details>
-  <div class="infobar"><button type="button" id="infoBtn">Info</button></div>
+  <div class="infobar"><button type="button" id="helpBtn">Help</button><br><button type="button" id="infoBtn">Info</button></div>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
@@ -1985,7 +2005,7 @@ $('presetSave').addEventListener('click',()=>{const n=($('presetName').value||''
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 renderPresets();applyTheme();
 (function(){const sp=$('splash'),im=sp.querySelector('img');let done=false,cleared=false,t1=Date.now(),started=false;
-  const end=()=>{if(done)return;done=true;sp.remove();};
+  const end=()=>{if(done)return;done=true;sp.remove();setTimeout(()=>{try{if(localStorage.getItem('pianonoten.tourseen')!=='1'){localStorage.setItem('pianonoten.tourseen','1');window.__tour&&window.__tour.start();}}catch(e){}},500);};
   im.addEventListener('error',()=>{done=true;sp.remove();});
   const clear=()=>{if(done||cleared)return;cleared=true;sp.classList.add('clear');setTimeout(end,2300);};
   const go=()=>setTimeout(clear,Math.max(0,1000-(Date.now()-t1)));
@@ -2002,9 +2022,75 @@ renderPresets();applyTheme();
 (function(){const b=$('resetApp');let armed=0,t=0;
   b.addEventListener('click',()=>{
     if(!armed){armed=1;b.textContent='Zeker? Tik nogmaals om te resetten';clearTimeout(t);t=setTimeout(()=>{armed=0;b.textContent='Reset de app';},4000);return;}
-    try{for(const k of ['sound','theme','hands','zoom','snap','echt','metro2','keylet2','scrollsnd','awake','micsens','micok'])localStorage.removeItem('pianonoten.'+k);}catch(e){}
+    try{for(const k of ['sound','theme','hands','zoom','snap','echt','metro2','keylet2','scrollsnd','awake','micsens','micok','tourseen'])localStorage.removeItem('pianonoten.'+k);}catch(e){}
     try{endFollow(true);}catch(e){}try{stopAll();}catch(e){}
     location.reload();});})();
+/* rondleiding */
+(function(){
+  const STEPS=[
+   {t:'Welkom bij Vivace',x:'Een korte rondleiding door alle functies. Tik telkens op Volgende om verder te gaan.'},
+   {el:['menuBtn'],t:'Menu',x:'Kies hier een nummer, pas kleuren en instellingen aan of upload je eigen MIDI-bestand.'},
+   {el:['toStart','play'],t:'Afspelen en naar het begin',x:'Start of pauzeer het nummer. De knop ernaast springt terug naar het begin.'},
+   {el:['speedBtn'],t:'Tempo en zoom',x:'Speel langzamer om te oefenen. De zoom bepaalt hoeveel noten je tegelijk ziet.'},
+   {el:['chipL','chipR'],t:'Linker- en rechterhand',x:'Tik om te wisselen tussen aan, gedempt (zichtbaar, zonder geluid) en verborgen. Zo oefen je elke hand apart.'},
+   {el:['loopBtn'],t:'Stuk herhalen',x:'Kies een stukje, op maat of op tel, en laat het blijven herhalen tot je het beheerst.'},
+   {el:['metBtn'],t:'Metronoom',x:'Tik om te wisselen tussen uit, alleen aftellen en doorlopend tikken. Het volume stel je in bij Geluid.'},
+   {el:['sndBtn'],t:'Geluid',x:'Kies de echte piano, een vleugel of een orgel en draai aan de knoppen voor volume, galm en metronoomvolume.'},
+   {el:['pracBtn'],t:'Oefenen',x:'De pianorol wacht op jouw noot. Speel mee op een MIDI-piano, met de microfoon of op de toetsen op het scherm.'},
+   {el:['scrub'],t:'Tijdlijn',x:'Sleep om snel naar een ander punt in het nummer te gaan.'},
+   {rect:'roll',t:'De pianorol',x:'De noten vallen naar de toetsen. Sleep of scroll omhoog en omlaag om terug of vooruit te gaan.'},
+   {rect:'keys',t:'Het klavier',x:'Tik op de toetsen om zelf te spelen. Toetsen lichten op als ze klinken. De notennamen zet je aan bij Instellingen.'},
+   {el:['menuBtn'],t:'Nog meer in het menu',x:'Onder Kleuren vind je thema’s, onder Instellingen een reset en onder Info de versie. Veel plezier met Vivace!'}
+  ];
+  let root=null,i=0,steps=[],busy=0;
+  const PAD=7;
+  function rectFor(s){
+    if(s.el){let r=null;for(const id of s.el){const e=$(id);if(!e)continue;const b=e.getBoundingClientRect();if(!b.width||!b.height)continue;
+      r=r?{l:Math.min(r.l,b.left),t:Math.min(r.t,b.top),r:Math.max(r.r,b.right),b:Math.max(r.b,b.bottom)}:{l:b.left,t:b.top,r:b.right,b:b.bottom};}
+      return r&&{l:r.l-PAD,t:r.t-PAD,r:r.r+PAD,b:r.b+PAD};}
+    if(s.rect){const cv=$('roll').getBoundingClientRect(),kb=(typeof L!=='undefined'&&L)?L.kbH:100,rh=cv.height-kb,top=$('uiTop').getBoundingClientRect().bottom+4;
+      return s.rect==='roll'?{l:cv.left+6,t:Math.min(top,cv.top+rh-40),r:cv.right-6,b:cv.top+rh-6}:{l:cv.left+4,t:cv.top+rh+4,r:cv.right-4,b:cv.bottom-4};}
+    return null;}
+  function place(animate){
+    const s=steps[i],r=rectFor(s),sp=root.querySelector('.tspot'),cd=root.querySelector('.tcard'),vw=innerWidth,vh=innerHeight;
+    if(r){sp.classList.add('has');sp.style.left=r.l+'px';sp.style.top=r.t+'px';sp.style.width=(r.r-r.l)+'px';sp.style.height=(r.b-r.t)+'px';}
+    else{sp.classList.remove('has');sp.style.left=vw/2+'px';sp.style.top=vh/2+'px';sp.style.width='0px';sp.style.height='0px';}
+    const cw=cd.offsetWidth,ch=cd.offsetHeight;let x,y;
+    if(!r){x=(vw-cw)/2;y=(vh-ch)/2;}
+    else{x=(r.l+r.r)/2-cw/2;
+      if(r.b-r.t>vh*0.45)y=(r.t+r.b)/2-ch/2;
+      else if((r.t+r.b)/2<vh/2)y=r.b+16;else y=r.t-16-ch;}
+    x=Math.max(12,Math.min(vw-cw-12,x));y=Math.max(12,Math.min(vh-ch-12,y));
+    cd.style.left=x+'px';cd.style.top=y+'px';}
+  function fill(){
+    const s=steps[i],b=root.querySelector('.tbody');
+    root.querySelector('h3').textContent=s.t;root.querySelector('p').textContent=s.x;
+    root.querySelector('.tcnt').textContent=(i+1)+' / '+steps.length;
+    root.querySelector('.tprev').hidden=i===0;
+    root.querySelector('.tnext').textContent=i===steps.length-1?'Klaar':(i===0?'Start':'Volgende');}
+  function go(n){
+    if(busy||n<0)return;if(n>=steps.length){close();return;}
+    const b=root.querySelector('.tbody');busy=1;b.classList.add('swap');
+    setTimeout(()=>{i=n;fill();place(true);b.classList.remove('swap');busy=0;},170);}
+  function close(){if(!root)return;const r=root;root=null;r.classList.remove('on');removeEventListener('resize',onR);removeEventListener('keydown',onK,true);setTimeout(()=>r.remove(),400);}
+  const onR=()=>{if(root)place(false);};
+  const onK=e=>{if(!root)return;if(e.key==='Escape'){e.preventDefault();close();}else if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();go(i+1);}else if(e.key==='ArrowLeft'){e.preventDefault();go(i-1);}};
+  function start(){
+    if(root)return;
+    try{if(mode==='play')stopAll();else if(mode==='follow')endFollow(true);}catch(e){}
+    steps=STEPS.filter(s=>s.el?s.el.some(id=>{const e=$(id);if(!e)return false;const b=e.getBoundingClientRect();return b.width&&b.height;}):true);
+    i=0;root=document.createElement('div');root.id='tour';root.setAttribute('role','dialog');root.setAttribute('aria-label','Rondleiding');
+    root.innerHTML='<div class="tspot"></div><div class="tcard"><button class="tx" type="button" aria-label="Rondleiding sluiten">×</button><div class="tbody"><h3></h3><p></p></div><div class="trow"><span class="tcnt"></span><button class="tprev" type="button">Terug</button><button class="tnext pri" type="button">Volgende</button></div></div>';
+    document.body.appendChild(root);
+    root.querySelector('.tx').addEventListener('click',close);
+    root.querySelector('.tprev').addEventListener('click',()=>go(i-1));
+    root.querySelector('.tnext').addEventListener('click',()=>go(i+1));
+    root.addEventListener('pointerdown',e=>{e.stopPropagation();});
+    fill();place(false);void root.offsetWidth;root.classList.add('on');
+    addEventListener('resize',onR);addEventListener('keydown',onK,true);}
+  $('helpBtn').addEventListener('click',()=>{try{closePanels();}catch(e){}setTimeout(start,380);});
+  window.__tour={start,close,get open(){return !!root;},get step(){return i;},get steps(){return steps.length;},next:()=>go(i+1)};
+})();
 syncChips();
 (function(){const sc=$('infoScr');let t=0;
   function close(){sc.classList.add('out');clearTimeout(t);t=setTimeout(()=>{sc.hidden=true;},850);}
