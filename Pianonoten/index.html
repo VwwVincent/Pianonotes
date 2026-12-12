@@ -327,7 +327,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 82</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 83</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -370,7 +370,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 <div class="modal" id="songPop" hidden><div class="mbox sbox" role="dialog" aria-label="Nummers"><div class="sh"><b>Nummers</b><span class="cnt" id="songCnt"></span><button class="ic" id="songPopX" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><input id="songFind" class="tin" type="search" placeholder="Zoek een nummer…" autocomplete="off" hidden><ul id="songList" class="songlist"></ul><div class="sf"><button type="button" id="songUp" class="primary">＋ Nummer uploaden (MIDI)</button></div></div></div>
 <div class="modal" id="calBox" hidden><div class="mbox calbox" role="dialog" aria-label="Kalibreren">
   <div class="calh"><b>Kalibreren</b><span class="cnt" id="calCnt"></span><button class="ic" id="calX" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <p class="calp">Kies een toets, speel die noot op je piano en tik op Kalibreer. Speel elke noot ongeveer even luid en laat hem even klinken.</p>
+  <p class="calp">Kies een toets, tik op Kalibreer en speel dan binnen 3 seconden die noot op je piano. Speel elke noot ongeveer even luid en laat hem even klinken.</p>
   <div class="calt"><button type="button" id="calPrev" aria-label="Vorige toon">‹</button><div><b id="calNote">C4</b><small id="calHear">Ik luister…</small></div><button type="button" id="calNext" aria-label="Volgende toon">›</button></div>
   <div class="meter" id="calMeter"><i id="calLvl"></i></div>
   <div class="calkb" id="calKb"><div class="calin" id="calIn"></div></div>
@@ -1479,7 +1479,7 @@ async function openMic(cb){
     while(fresh>=hop){
       fresh-=hop;PN.analyzeFrame(win,win.length,mags);if(cb.onRaw)try{cb.onRaw(mags);}catch(e){}PN.applyGain(mags);
       let mx=0;for(let i=0;i<PN.NN;i++)if(mags[i]>mx)mx=mags[i];
-      ref=Math.max(mx,ref*0.9985);nz.push(mx);if(nz.length>110)nz.shift();if((++nzc&7)===0){const q=nz.slice().sort((x,y)=>x-y);nfl=Math.max(0.0008,Math.min(0.004,3*q[Math.floor(q.length*0.15)]));}const base=Math.max(nfl,sens*ref);
+      ref=Math.max(mx,ref*0.9985);nz.push(mx);if(nz.length>110)nz.shift();if((++nzc&7)===0){const q=nz.slice().sort((x,y)=>x-y);nfl=Math.max(0.0018,Math.min(0.004,3*q[Math.floor(q.length*0.15)]));}const base=Math.max(nfl,sens*ref);
       for(let i=0;i<PN.NN;i++)thr[i]=seg.active(i)?0.5*base:base;
       PN.pickNotes(mags,thr,res,found);
       const t=(tot-fresh)/SR;seg.feed(t,found,hop/SR);micLvlPct=Math.round(Math.max(0,Math.min(100,(20*Math.log10(Math.max(lvl,1e-5))+50)/45*100)));if(cb.onFrame)cb.onFrame(t,seg,mx);
@@ -2292,27 +2292,27 @@ renderPresets();applyTheme();
     const now=performance.now();let mx=0;for(let i=0;i<NN;i++)if(mg[i]>mx)mx=mg[i];
     hist.push(mx);if(hist.length>70)hist.shift();
     if(!cap||cap.done)return;
-    if(cap.t0==null){
-      if(mx>0.0012){cap.t0=now;}
-      else{if(now-cap.start>9000){cap.done=true;setMsg('Ik hoor bijna niets bij deze toets. Speel iets luider of dichter bij de microfoon.','err');cap=null;$('calGo').disabled=false;}return;}}
-    cap.fr.push({t:now-cap.t0,m:Float32Array.from(mg),e:mx});
-    if(now-cap.t0>1900){cap.done=true;finish();}
+    const i0=sel-LO;let es=mg[i0];if(i0>0&&mg[i0-1]>es)es=mg[i0-1];if(i0<NN-1&&mg[i0+1]>es)es=mg[i0+1];
+    if(cap.t0==null)cap.t0=now;
+    cap.fr.push({t:now-cap.t0,m:Float32Array.from(mg),e:es});
+    if(now-cap.t0>3600){cap.done=true;finish();}
   }
   function finish(){
-    const fr=cap.fr.filter(f=>f.t>120),i0=sel-LO;cap=null;$('calGo').disabled=false;
-    if(fr.length<3){setMsg('Te kort gehoord. Laat de toets langer ingedrukt.','err');return;}
-    const emax=Math.max(...fr.map(f=>f.e)),use=fr.filter(f=>f.e>=emax*0.25),avg=new Float32Array(NN);
+    const i0=sel-LO;let fr=cap.fr;cap=null;$('calGo').disabled=false;
+    if(fr.length<3){setMsg('Te kort gehoord. Probeer opnieuw.','err');return;}
+    const emax=Math.max(...fr.map(f=>f.e));let pk=0;for(let j=0;j<fr.length;j++)if(fr[j].e>=emax*0.999){pk=j;break;}
+    const use=fr.filter((f,j)=>j>=pk-2&&j<=pk+25&&f.e>=emax*0.4),avg=new Float32Array(NN);
     for(const f of use)for(let i=0;i<NN;i++)avg[i]+=f.m[i]/use.length;
     let am=0;for(let i=0;i<NN;i++)if(avg[i]>avg[am])am=i;
     // wat je speelt geldt als de gekozen toon: neem de sterkste respons in of naast de toon
     let a0=avg[i0];for(const d of [-1,1])if(i0+d>=0&&i0+d<NN&&avg[i0+d]>a0)a0=avg[i0+d];
-    if(a0<0.00008){setMsg('Te zacht om '+name(sel)+' te meten. Speel iets luider of dichter bij de microfoon.','err');return;}
+    if(a0<0.00004){setMsg('Te zacht om '+name(sel)+' te meten. Speel iets luider of dichter bij de microfoon.','err');return;}
     const g=Math.max(0.3,Math.min(120,0.05/a0)),t=[];
     for(let k=0;k<NN;k++){if(k===i0)continue;const r=avg[k]/a0;if(r>=0.05&&r<=30)t.push([k,+r.toFixed(3)]);}
     t.sort((a,b)=>b[1]-a[1]);cal.notes[sel]={g:+g.toFixed(3),t:t.slice(0,16)};save();
     const odd=Math.abs(am-i0)>1&&![12,19,24,28,31,34,36].includes(am-i0)&&avg[am]>a0*6;
     setMsg(name(sel)+' gekalibreerd.'+(odd?' (Let op: ik hoorde vooral '+name(LO+am)+'. Speelde je de juiste toets?)':''),odd?'':'ok');paint();
-    if($('calAuto').checked&&sel<HI){clearTimeout(advT);advT=setTimeout(()=>{if(!box.hidden){setSel(sel+1,true);setMsg(name(sel)+': speel deze noot en tik op Kalibreer.');}},1100);}
+    if($('calAuto').checked&&sel<HI){clearTimeout(advT);advT=setTimeout(()=>{if(!box.hidden){setSel(sel+1,true);setMsg(name(sel)+': tik op Kalibreer en speel dan de noot.');}},1100);}
   }
   async function open(){
     if(pr||fw){toast('Stop eerst het oefenen om te kalibreren.',true,3000);return;}
@@ -2320,7 +2320,7 @@ renderPresets();applyTheme();
     heardSet=new Set();setSel(sel,false);requestAnimationFrame(()=>scrollTo(sel,false));hearTxt();setMsg('Microfoon openen…');
     try{mic=await openMic({noCal:false,onRaw,onFrame:(t,seg)=>{$('calLvl').style.width=micLvlPct+'%';const s=new Set();seg.st.forEach((x,i)=>{if(x&&x.on)s.add(LO+i);});
         let ch=s.size!==heardSet.size;if(!ch)for(const m of s)if(!heardSet.has(m)){ch=true;break;}
-        if(ch){heardSet=s;paint();hearTxt();}}});setMsg(name(sel)+': speel deze noot en tik op Kalibreer.');}
+        if(ch){heardSet=s;paint();hearTxt();}}});setMsg(name(sel)+': tik op Kalibreer en speel dan de noot.');}
     catch(e){mic=null;setMsg('De microfoon is niet beschikbaar.','err');try{micError(e);}catch(_){}}
   }
   function close(){clearTimeout(advT);cap=null;if(mic){try{mic.stop();}catch(e){}mic=null;}box.hidden=true;heardSet=new Set();}
