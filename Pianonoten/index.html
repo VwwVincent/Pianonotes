@@ -94,7 +94,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .top{top:0;padding:calc(6px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));
   background:linear-gradient(to bottom,color-mix(in srgb,var(--surface) 86%,transparent),color-mix(in srgb,var(--surface) 55%,transparent) 70%,transparent);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.top.dim{opacity:.28}.top.dim:hover,.top.dim:focus-within{opacity:1}
+.top{transition:opacity .6s ease}.top.dim{opacity:.28}@media (hover:hover){.top.dim:hover{opacity:1}}
 .bar1{display:flex;align-items:center;gap:12px}
 .bar1 .sp{flex:1;min-width:0}
 .title{flex:1;min-width:0;font:600 14px var(--f-head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;color:var(--ink)}
@@ -241,6 +241,8 @@ details.mi>:not(summary){will-change:height}
 @keyframes stOut{to{opacity:0;transform:translateY(-6px)}}
 @keyframes swOut{to{transform:translateY(-100%);opacity:0}}
 @keyframes swIn{to{transform:none}}
+#toastT:empty{display:none}
+.scrim.below{top:var(--pbt,70px);background:transparent}
 #status:empty{display:none}
 .infobar{margin:22px -2px 0;padding:2px 2px calc(2px + env(safe-area-inset-bottom,0px));background:var(--surface)}
 .infobar button{border:0;background:transparent;color:var(--muted);padding:8px 4px;font-size:14px;cursor:pointer;-webkit-appearance:none;appearance:none}
@@ -296,7 +298,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 75</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 76</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -2005,7 +2007,7 @@ setInterval(()=>{if(mode==='play'&&!pl&&!drag&&!dragH&&!selTmp&&!starting&&!seek
 cv.addEventListener('wheel',e=>{if(mode!=='idle'&&mode!=='play')return;e.preventDefault();const h0=view.head;view.head=Math.max(0,Math.min(song.dur,view.head-e.deltaY/L.pps));scrollSound(h0,view.head);if(mode==='play'){seekPause();clearTimeout(seekT);seekT=setTimeout(seekGo,450);}syncScrub();draw();},{passive:false});
 let lastAct=Date.now();
 for(const ev of ['pointerdown','pointermove','keydown','touchstart'])addEventListener(ev,()=>{lastAct=Date.now();$('uiTop').classList.remove('dim');},{passive:true});
-setInterval(()=>{const busy=mode==='play'||mode==='count'||mode==='practice';$('uiTop').classList.toggle('dim',busy&&Date.now()-lastAct>3500&&!panelOpen()&&$('popSpeed').hidden&&$('popSnd').hidden);},700);
+setInterval(()=>{const busy=mode==='play'||mode==='count'||mode==='practice',d=busy&&Date.now()-lastAct>3500&&!panelOpen()&&$('popSpeed').hidden&&$('popSnd').hidden;if(d){const ae=document.activeElement;if(ae&&ae!==document.body&&$('uiTop').contains(ae)&&ae.tagName!=='INPUT')try{ae.blur();}catch(e){}}$('uiTop').classList.toggle('dim',d);},700);
 
 /* ---------- kleuren ---------- */
 const THK='pianonoten.theme',PRK='pianonoten.presets',HEX=/^#[0-9a-f]{6}$/i;
