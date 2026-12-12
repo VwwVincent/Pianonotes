@@ -330,7 +330,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 86</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 88</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -470,7 +470,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
     <button type="button" id="resetApp" class="linkbtn" style="margin-top:10px">Reset de app</button>
     <p class="note" id="resetNote" style="margin:4px 0 0">Zet alle instellingen terug naar standaard. Je nummers blijven bewaard.</p>
   </details>
-  <div class="infobar"><button type="button" id="helpBtn">Help</button><br><button type="button" id="infoBtn">Info</button></div>
+  <div class="infobar"><button type="button" id="helpBtn">Help</button><br><button type="button" id="updBtn">Zoek naar updates</button><br><button type="button" id="infoBtn">Info</button></div>
 </aside>
 
 <aside class="panel" id="pracPanel" aria-label="Oefenen">
@@ -2367,6 +2367,14 @@ syncChips();
   document.addEventListener('pointerdown',acquire,{passive:true});   // sommige browsers eisen een tik
   setInterval(acquire,15000);acquire();
 })();
+try{const o=localStorage.getItem('pianonoten.updchk');if(o){localStorage.removeItem('pianonoten.updchk');const n=$('ver').textContent;setTimeout(()=>toast(o===n?'Je hebt al de nieuwste versie ('+n+').':'Bijgewerkt naar '+n+'.',false,5000),1800);}}catch(e){}
+$('updBtn').addEventListener('click',async()=>{
+  const bt=$('updBtn');bt.disabled=true;bt.textContent='Bezig met vernieuwen…';
+  try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));}}catch(e){}
+  try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>!/samples/.test(k)).map(k=>caches.delete(k)));}}catch(e){}
+  try{localStorage.setItem('pianonoten.updchk',$('ver').textContent);}catch(e){}
+  setTimeout(()=>{location.replace(location.pathname+'?u='+Date.now());},400);
+});
 if(window.claude||/iPhone|iPad/.test(navigator.userAgent))$('export').hidden=true;
 if(!navigator.requestMIDIAccess)$('midi').hidden=true;
 $('sig').textContent='';SIGS.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;$('sig').append(o);});
@@ -2385,6 +2393,6 @@ window.__pn={SAMP,voice,ctx,newBusIfNone,getAn:()=>an,snd:()=>SND,get metOn(){re
 })();
 </script>
 <script>
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
 </script>
 </body></html>
