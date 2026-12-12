@@ -254,7 +254,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 69</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 71</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -661,7 +661,7 @@ const $=id=>document.getElementById(id);
 const SR=PN.SR, nm=PN.noteName;
 const cv=$('roll'), g=cv.getContext('2d');
 const C={};
-let _colT=0;function colors(force){const nw=performance.now();if(!force&&nw-_colT<400)return;_colT=nw;const s=getComputedStyle(document.documentElement);for(const k of ['bg','surface','ink','muted','line','accent','accent-ink','ok','bad','warn','roll','rollb','keyw','keyb','note','note2'])C[k]=s.getPropertyValue('--'+k).trim();}
+let _colT=0;function colors(force){const nw=performance.now();if(!force&&nw-_colT<400)return;_colT=nw;const s=getComputedStyle(document.documentElement);for(const k of ['bg','surface','ink','muted','line','accent','accent-ink','ok','bad','warn','roll','rollb','keyw','keyb','note','note2'])C[k]=s.getPropertyValue('--'+k).trim()||({note:'#fecb3e',note2:'#d38301',accent:'#ffa94d'})[k]||'';}
 const BLACK=[1,3,6,8,10], WB=[0,0,1,1,2,3,3,4,4,5,5,6];
 const isBlack=p=>BLACK.includes(((p%12)+12)%12);
 var fw=null,heard=new Map();
@@ -922,9 +922,9 @@ function draw(){
   const noteBar=(n,color,alpha,dash,label)=>{
     const top=Y(n.t1),bot=Y(n.t0);if(bot<0||top>rollH)return;
     const k=gm.X(n.p),x=k.x+1.5,w=k.w-3,h=Math.max(5,bot-top-1.5),y=bot-h;
-    g.globalAlpha=alpha;
+    g.globalAlpha=(typeof alpha==='number'&&isFinite(alpha))?alpha:1;
     if(dash){g.strokeStyle=color;g.lineWidth=1.6;g.setLineDash([4,3]);g.strokeRect(x+.5,y+.5,w-1,h-1);g.setLineDash([]);}
-    else{g.fillStyle=color;g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,3);else g.rect(x,y,w,h);g.fill();}
+    else{g.fillStyle=color||'#fecb3e';g.beginPath();{const r=Math.min(3,w/2,h/2);g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.arcTo(x+w,y,x+w,y+r,r);g.lineTo(x+w,y+h-r);g.arcTo(x+w,y+h,x+w-r,y+h,r);g.lineTo(x+r,y+h);g.arcTo(x,y+h,x,y+h-r,r);g.lineTo(x,y+r);g.arcTo(x,y,x+r,y,r);g.closePath();}g.fill();}
     g.globalAlpha=1;
     const ph=(mode==='play'&&pl&&pl.curT!=null)?pl.curT:view.head;
     if(label&&!dash&&n.t0<=ph+0.001&&n.t1>=ph){
@@ -933,7 +933,7 @@ function draw(){
       if(g.roundRect)g.roundRect(x-e,y-e*0.6,w+2*e,h+e*1.2,5);else g.rect(x-e,y-e*0.6,w+2*e,h+e*1.2);g.fill();g.restore();
       g.globalAlpha=1;g.strokeStyle='#fff';g.lineWidth=1.5+1.5*pu;g.beginPath();if(g.roundRect)g.roundRect(x-e,y-e*0.6,w+2*e,h+e*1.2,5);else g.rect(x-e,y-e*0.6,w+2*e,h+e*1.2);g.stroke();
     }
-    if(label&&w>=15&&h>=15){g.fillStyle='#fff';g.font='600 10px Inter, sans-serif';g.textBaseline='bottom';g.textAlign='center';g.fillText(nm(n.p).replace(/\d/,''),x+w/2,bot-3);g.textAlign='left';}
+    if(label&&w>=15&&h>=15){g.fillStyle='#000';g.font='600 10px Inter, sans-serif';g.textBaseline='bottom';g.textAlign='center';g.fillText(nm(n.p).replace(/\d/,''),x+w/2,bot-3);g.textAlign='left';}
   };
   const active=new Map();
   // gekozen stuk om te herhalen
@@ -1020,7 +1020,7 @@ function draw(){
     g.fillStyle='rgba(0,0,0,.10)';g.fillRect(k.x+k.w-2.5,y0,1.5,h-6);
     g.fillStyle='rgba(0,0,0,.22)';g.fillRect(k.x,y0+h-5-pr,k.w,5+pr);
     g.fillStyle=C.line;g.fillRect(k.x,rollH,1,kbH);
-    if(showL&&k.w>=11){const fs=Math.max(8,Math.min(13,k.w*0.55));g.fillStyle=lit?'#fff':'#46505f';g.font='700 '+fs+'px Inter, sans-serif';g.textBaseline='bottom';g.textAlign='center';g.fillText(LET[((p%12)+12)%12],k.x+k.w/2,rollH+kbH-9);g.textAlign='left';}
+    if(showL&&k.w>=11){const fs=Math.max(8,Math.min(13,k.w*0.55));g.fillStyle='#000';g.font='700 '+fs+'px Inter, sans-serif';g.textBaseline='bottom';g.textAlign='center';g.fillText(LET[((p%12)+12)%12],k.x+k.w/2,rollH+kbH-9);g.textAlign='left';}
     else if(p%12===0){g.fillStyle=lit?'#fff':C.muted;g.font='600 10px Inter, sans-serif';g.textBaseline='bottom';g.textAlign='center';g.fillText(nm(p),k.x+k.w/2,rollH+kbH-9);g.textAlign='left';}
   }
   for(let p=range.lo;p<=range.hi;p++){
