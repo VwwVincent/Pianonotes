@@ -265,7 +265,9 @@ details.mi>:not(summary){will-change:height}
 .calrow button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .mrow.calrow button.danger{background:transparent;color:var(--bad,#ff6a6a);border-color:var(--bad,#ff6a6a)}
 .calrow button:disabled{opacity:.5}
-html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+html,body,*{touch-action:pan-x pan-y}
+input[type=range]{touch-action:none}
+html,body{-webkit-text-size-adjust:100%}
 input,select,textarea{font-size:max(16px,1em)}
 #toastT:empty{display:none}
 .toast:has(#toastT:empty){padding:6px}.toast:has(#toastT:empty) button{margin:0}
@@ -325,7 +327,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 80</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 82</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -1464,7 +1466,7 @@ async function openMic(cb){
   }catch(e){fail(e);}
   const ratio=c.sampleRate/SR,hop=1024,win=new Float32Array(PN.MAXWIN),mags=new Float32Array(PN.NN),res=new Float32Array(PN.NN),found=new Float32Array(PN.NN),thr=new Float32Array(PN.NN);
   const sens=+$('sens').value/100,seg=new PN.Segmenter({onOn:cb.onOn,onOff:cb.onOff});
-  let pos=1,last=0,tot=0,fresh=0,ref=0,lvl=0;
+  let pos=1,last=0,tot=0,fresh=0,ref=0,lvl=0,nfl=0.004,nzc=0;const nz=[];
   proc.onaudioprocess=e=>{
     const inp=e.inputBuffer.getChannelData(0),out=[];
     let pk=0;for(let q=0;q<inp.length;q++){const av=inp[q]<0?-inp[q]:inp[q];if(av>pk)pk=av;}pk*=3;lvl=Math.max(pk,lvl*0.92);
@@ -1477,7 +1479,7 @@ async function openMic(cb){
     while(fresh>=hop){
       fresh-=hop;PN.analyzeFrame(win,win.length,mags);if(cb.onRaw)try{cb.onRaw(mags);}catch(e){}PN.applyGain(mags);
       let mx=0;for(let i=0;i<PN.NN;i++)if(mags[i]>mx)mx=mags[i];
-      ref=Math.max(mx,ref*0.9985);const base=Math.max(0.004,sens*ref);
+      ref=Math.max(mx,ref*0.9985);nz.push(mx);if(nz.length>110)nz.shift();if((++nzc&7)===0){const q=nz.slice().sort((x,y)=>x-y);nfl=Math.max(0.0008,Math.min(0.004,3*q[Math.floor(q.length*0.15)]));}const base=Math.max(nfl,sens*ref);
       for(let i=0;i<PN.NN;i++)thr[i]=seg.active(i)?0.5*base:base;
       PN.pickNotes(mags,thr,res,found);
       const t=(tot-fresh)/SR;seg.feed(t,found,hop/SR);micLvlPct=Math.round(Math.max(0,Math.min(100,(20*Math.log10(Math.max(lvl,1e-5))+50)/45*100)));if(cb.onFrame)cb.onFrame(t,seg,mx);
@@ -2255,9 +2257,9 @@ renderPresets();applyTheme();
   });}
 })();
 /* nooit zoomen */
-(function(){const stop=e=>{e.preventDefault();};
+(function(){try{const vp=window.visualViewport,mt=document.querySelector('meta[name=viewport]');const fix=()=>{if(vp&&vp.scale>1.01&&mt){const c=mt.content;mt.content='width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover,x=1';setTimeout(()=>{mt.content=c;},60);}};if(vp){vp.addEventListener('resize',fix);vp.addEventListener('scroll',()=>{if(vp.scale>1.01)fix();});}}catch(e){}const stop=e=>{e.preventDefault();};
   for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,stop,{passive:false});
-  document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
+  document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false,capture:true});document.addEventListener('touchstart',e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false,capture:true});
   document.addEventListener('dblclick',e=>{if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault();},{passive:false});
 })();
 /* ---------- kalibratie ---------- */
@@ -2291,9 +2293,8 @@ renderPresets();applyTheme();
     hist.push(mx);if(hist.length>70)hist.shift();
     if(!cap||cap.done)return;
     if(cap.t0==null){
-      if(cap.base==null){const h=hist.slice(0,-1).sort((x,y)=>x-y);cap.base=h.length?h[Math.floor(h.length*0.2)]:0.001;}
-      if(mx>Math.max(0.0025,cap.base*2.5)){cap.t0=now;}
-      else{if(now-cap.start>10000){cap.done=true;setMsg('Ik hoor niets. Speel de noot luider of dichter bij de microfoon.','err');cap=null;$('calGo').disabled=false;}return;}}
+      if(mx>0.0012){cap.t0=now;}
+      else{if(now-cap.start>9000){cap.done=true;setMsg('Ik hoor bijna niets bij deze toets. Speel iets luider of dichter bij de microfoon.','err');cap=null;$('calGo').disabled=false;}return;}}
     cap.fr.push({t:now-cap.t0,m:Float32Array.from(mg),e:mx});
     if(now-cap.t0>1900){cap.done=true;finish();}
   }
@@ -2305,8 +2306,8 @@ renderPresets();applyTheme();
     let am=0;for(let i=0;i<NN;i++)if(avg[i]>avg[am])am=i;
     // wat je speelt geldt als de gekozen toon: neem de sterkste respons in of naast de toon
     let a0=avg[i0];for(const d of [-1,1])if(i0+d>=0&&i0+d<NN&&avg[i0+d]>a0)a0=avg[i0+d];
-    if(a0<0.0004){setMsg('Te zacht om '+name(sel)+' te meten. Speel iets luider of dichter bij de microfoon.','err');return;}
-    const g=Math.max(0.3,Math.min(60,0.05/a0)),t=[];
+    if(a0<0.00008){setMsg('Te zacht om '+name(sel)+' te meten. Speel iets luider of dichter bij de microfoon.','err');return;}
+    const g=Math.max(0.3,Math.min(120,0.05/a0)),t=[];
     for(let k=0;k<NN;k++){if(k===i0)continue;const r=avg[k]/a0;if(r>=0.05&&r<=30)t.push([k,+r.toFixed(3)]);}
     t.sort((a,b)=>b[1]-a[1]);cal.notes[sel]={g:+g.toFixed(3),t:t.slice(0,16)};save();
     const odd=Math.abs(am-i0)>1&&![12,19,24,28,31,34,36].includes(am-i0)&&avg[am]>a0*6;
