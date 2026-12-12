@@ -331,7 +331,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 94</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 95</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -1169,7 +1169,7 @@ function glowAt(w,accent){if(!metGlow)return;const c=ctx();setTimeout(()=>{const
   g.style.boxShadow=accent?'0 0 70px 26px var(--accent),inset 0 0 60px 22px var(--accent)':'0 0 50px 18px var(--accent),inset 0 0 44px 14px var(--accent)';
   g.style.border='3px solid var(--accent)';
   try{g.animate([{opacity:1},{opacity:accent?.85:.7,offset:.25},{opacity:0}],{duration:accent?520:420,easing:'ease-out'});}catch(e){}
-  const f=$('metFlash');if(f){f.style.left=r.left+'px';f.style.width=r.width+'px';f.style.top=r.top+'px';f.style.height=L.rollH+'px';f.hidden=false;
+  const f=$('metFlash');if(f){f.style.left=r.left+'px';f.style.width=r.width+'px';{const bb=Math.max(r.top,barBottom());f.style.top=bb+'px';f.style.height=Math.max(0,r.top+L.rollH-bb)+'px';}f.hidden=false;
     try{f.animate([{opacity:accent?.2:.11},{opacity:0}],{duration:accent?520:420,easing:'ease-out'});}catch(e){}}
   },Math.max(0,(w-c.currentTime)*1000));}
 function clickAt(w,accent){glowAt(w,accent);if(!metSnd)return;const c=ctx(),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=accent?1500:1000;g.gain.setValueAtTime(0.0001,w);g.gain.exponentialRampToValueAtTime(Math.max(0.0002,(accent?0.5:0.32)*SM.met(SND.met)),w+0.003);g.gain.exponentialRampToValueAtTime(0.0001,w+0.06);o.connect(g);g.connect(bus);o.start(w);o.stop(w+0.08);}
