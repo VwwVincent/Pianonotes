@@ -333,7 +333,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 96</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 98</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -1175,8 +1175,8 @@ function glowAt(w,accent){if(!metGlow)return;const c=ctx();setTimeout(()=>{const
     try{f.animate([{opacity:accent?.2:.11},{opacity:0}],{duration:accent?520:420,easing:'ease-out'});}catch(e){}}
   },Math.max(0,(w-c.currentTime)*1000));}
 function clickAt(w,accent){glowAt(w,accent);if(!metSnd)return;const c=ctx(),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=accent?1500:1000;g.gain.setValueAtTime(0.0001,w);g.gain.exponentialRampToValueAtTime(Math.max(0.0002,(accent?0.5:0.32)*SM.met(SND.met)),w+0.003);g.gain.exponentialRampToValueAtTime(0.0001,w+0.06);o.connect(g);g.connect(bus);o.start(w);o.stop(w+0.08);}
-let metMode='off';try{const m=localStorage.getItem('pianonoten.metro2');metMode=m==='1'?'count':m==='2'?'cont':'off';}catch(e){}
-function startPlayback(from,countIn){countIn=countIn&&metMode!=='off';
+let metMode='off';try{const m=localStorage.getItem('pianonoten.metro2');metMode=m==='1'?'count':m==='2'?'cont':m==='3'?'both':'off';}catch(e){}
+function startPlayback(from,countIn){countIn=countIn&&(metMode==='count'||metMode==='both');
   const c=ctx(),orig=$('src').value==='orig'&&song.buf;let speed=orig?1:speedFactor();
   const lp=(loopOn&&loop)?{a:loop.a,b:loop.b}:null;
   if(lp&&(from>=lp.b-0.05||from<lp.a-0.05))from=lp.a;
@@ -1199,12 +1199,12 @@ function startPlayback(from,countIn){countIn=countIn&&metMode!=='off';
     const bt=song.hasBeats?(4/song.sig.den)*60/song.bpm:0,bpb=song.hasBeats?song.sig.num:4;
     pl.timer=setInterval(()=>{
       if(!pl)return;const ahead=c.currentTime+0.3;
-      if(metMode==='cont'&&bt>0){
+      if((metMode==='cont'||metMode==='both'||(metMode==='count'&&metGlow))&&bt>0){
         for(let g=0;g<64;g++){
           if(pl.nb==null)pl.nb=Math.ceil((cur-1e-6)/bt)*bt;
           if(lp&&pl.nb>=lp.b-1e-6)break;
           const w=wallOf(pl.nb);if(w>=ahead)break;
-          if(w>=c.currentTime-0.02)clickAt(Math.max(w,c.currentTime),Math.round(pl.nb/bt)%bpb===0);
+          if(w>=c.currentTime-0.02){const ac=Math.round(pl.nb/bt)%bpb===0;if(metMode==='cont'||metMode==='both')clickAt(Math.max(w,c.currentTime),ac);else glowAt(Math.max(w,c.currentTime),ac);}
           pl.nb+=bt;
         }
       }
@@ -1974,13 +1974,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){closePanels();closePop();}})
   const b=$('metBtn'),BASE='<path d="M8 21h8l-2.2-16h-3.6z"/><path d="M12 17 16 7"/><circle cx="16" cy="7" r="1.3" fill="currentColor"/>',
     ringHtml=(n,k)=>{const C=2*Math.PI*10.6,gap=3.6,L=C/n-gap;let h='';for(let j=0;j<n;j++){if(j<=k)continue;h+='<circle cx="12" cy="12" r="10.6" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="'+L.toFixed(2)+' '+C.toFixed(2)+'" transform="rotate('+(-90+j*360/n+(gap/2)/C*360).toFixed(1)+' 12 12)"/>';}return h;},
     draw3=(n,k)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ringHtml(n,k)+'<g stroke-width="2.3" transform="translate(12 12.4) scale(.68) translate(-12 -13)">'+BASE+'</g></svg>';
-  const TXT={off:'Metronoom uit',count:'Metronoom: alleen aftellen (3, 2, 1) voor je begint',cont:'Metronoom: loopt door tijdens het spelen'};
+  const TXT={off:'Metronoom uit',count:'Metronoom: alleen aftellen (3, 2, 1) voor je begint; tijdens het spelen alleen pulserende flitsen',cont:'Metronoom: alleen doorlopend tijdens het spelen',both:'Metronoom: aftellen (3, 2, 1) en daarna doorlopend'};
   const upd=()=>{b.classList.toggle('active',metMode!=='off');b.setAttribute('aria-pressed',metMode!=='off');
-    b.innerHTML=(metMode==='count'?draw3(3,-1):'<svg viewBox="0 0 24 24" aria-hidden="true">'+BASE+'</svg>');b.title=TXT[metMode]+' (tik om te wisselen)';b.setAttribute('aria-label',TXT[metMode]);};
+    b.innerHTML=((metMode==='count'||metMode==='both')?draw3(3,-1):'<svg viewBox="0 0 24 24" aria-hidden="true">'+BASE+'</svg>');b.style.opacity=metMode==='count'?'.62':'';b.title=TXT[metMode]+' (tik om te wisselen)';b.setAttribute('aria-label',TXT[metMode]);};
   upd();
-  window.__ring=(n,k)=>{if(metMode!=='count')return;b.innerHTML=n?draw3(n,k):draw3(3,-1);};
-  b.addEventListener('click',e=>{e.stopPropagation();metMode=metMode==='off'?'count':metMode==='count'?'cont':'off';
-    try{localStorage.setItem('pianonoten.metro2',metMode==='off'?'0':metMode==='cont'?'2':'1');}catch(_){}upd();toast(TXT[metMode],false,2600);
+  window.__ring=(n,k)=>{if(metMode!=='count'&&metMode!=='both')return;b.innerHTML=n?draw3(n,k):draw3(3,-1);};
+  b.addEventListener('click',e=>{e.stopPropagation();metMode=metMode==='off'?'cont':metMode==='cont'?'both':metMode==='both'?'count':'off';
+    try{localStorage.setItem('pianonoten.metro2',metMode==='off'?'0':metMode==='cont'?'2':metMode==='both'?'3':'1');}catch(_){}upd();toast(TXT[metMode],false,2600);
     if(mode==='play'&&pl)pl.nb=null;});
 })();
 /* ---------- geluidspaneel ---------- */
