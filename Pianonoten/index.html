@@ -241,6 +241,30 @@ details.mi>:not(summary){will-change:height}
 @keyframes stOut{to{opacity:0;transform:translateY(-6px)}}
 @keyframes swOut{to{transform:translateY(-100%);opacity:0}}
 @keyframes swIn{to{transform:none}}
+.calbox{width:min(640px,100%);padding:20px 22px 18px}
+.calh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.calh b{flex:1;font:600 17px var(--f-head)}.calh .cnt{font-size:12px;color:var(--muted)}
+.calp{font:400 13.5px/1.5 var(--f-body)!important;color:var(--muted);margin:0 0 12px!important}
+.calt{display:flex;align-items:center;justify-content:center;gap:18px;margin:2px 0 10px}
+.calt div{display:flex;flex-direction:column;align-items:center;min-width:130px}.calt b{font:700 30px var(--f-head)}.calt small{font-size:12.5px;color:var(--muted);min-height:16px}
+.calt button{width:46px;height:46px;border-radius:23px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:22px;cursor:pointer}
+.calbox .meter{display:block;margin:0 0 10px}
+.calkb{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--line);scrollbar-width:none;touch-action:pan-x}
+.calkb::-webkit-scrollbar{display:none}
+.calin{position:relative;height:112px;display:block}
+.ck{position:absolute;top:0;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s ease,box-shadow .25s ease}
+.ck.w{height:100%;background:#e9ebf1;border-right:1px solid #aab0bd;z-index:1}
+.ck.b{height:62%;background:#161922;border-radius:0 0 5px 5px;z-index:2}
+.ck.w.cal::after,.ck.b.cal::after{content:"";position:absolute;left:50%;bottom:8px;width:6px;height:6px;margin-left:-3px;border-radius:3px;background:#3ccf7a}
+.ck.b.cal::after{bottom:6px}
+.ck.sel{box-shadow:inset 0 0 0 3px var(--accent)}
+.ck.hear{background:#ffb44a!important}.ck.hear.ok{background:#3ccf7a!important}.ck.hear.bad{background:#ff6a6a!important}
+.ck .lb{position:absolute;bottom:22px;left:0;right:0;text-align:center;font:600 9.5px var(--f-body);color:#5b6372;pointer-events:none}
+.calmsg{min-height:38px;margin:10px 0 4px;font:500 13.5px/1.45 var(--f-body)}.calmsg.err{color:var(--bad,#ff6a6a)}.calmsg.ok{color:#3ccf7a}
+.calauto{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin:4px 0 12px}
+.calrow{flex-wrap:nowrap;justify-content:space-between!important}.calrow button{min-height:42px;padding:0 14px;white-space:nowrap;border-radius:21px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--f-body);cursor:pointer}
+.calrow button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mrow.calrow button.danger{background:transparent;color:var(--bad,#ff6a6a);border-color:var(--bad,#ff6a6a)}
+.calrow button:disabled{opacity:.5}
 #toastT:empty{display:none}
 .toast:has(#toastT:empty){padding:6px}.toast:has(#toastT:empty) button{margin:0}
 .scrim.below{top:var(--pbt,70px);background:transparent}
@@ -299,7 +323,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 77</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 79</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -340,6 +364,16 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </div>
 
 <div class="modal" id="songPop" hidden><div class="mbox sbox" role="dialog" aria-label="Nummers"><div class="sh"><b>Nummers</b><span class="cnt" id="songCnt"></span><button class="ic" id="songPopX" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><input id="songFind" class="tin" type="search" placeholder="Zoek een nummer…" autocomplete="off" hidden><ul id="songList" class="songlist"></ul><div class="sf"><button type="button" id="songUp" class="primary">＋ Nummer uploaden (MIDI)</button></div></div></div>
+<div class="modal" id="calBox" hidden><div class="mbox calbox" role="dialog" aria-label="Kalibreren">
+  <div class="calh"><b>Kalibreren</b><span class="cnt" id="calCnt"></span><button class="ic" id="calX" type="button" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p class="calp">Kies een toets, speel die noot op je piano en tik op Kalibreer. Speel elke noot ongeveer even luid en laat hem even klinken.</p>
+  <div class="calt"><button type="button" id="calPrev" aria-label="Vorige toon">‹</button><div><b id="calNote">C4</b><small id="calHear">Ik luister…</small></div><button type="button" id="calNext" aria-label="Volgende toon">›</button></div>
+  <div class="meter" id="calMeter"><i id="calLvl"></i></div>
+  <div class="calkb" id="calKb"><div class="calin" id="calIn"></div></div>
+  <div class="calmsg" id="calMsg"></div>
+  <label class="calauto"><input type="checkbox" id="calAuto" checked> Daarna automatisch naar de volgende toon</label>
+  <div class="mrow calrow"><button type="button" id="calClear">Wis deze toon</button><button type="button" id="calReset" class="danger">Alles wissen</button><button type="button" id="calGo" class="pri">Kalibreer</button></div>
+</div></div>
 <div class="modal" id="renameBox" hidden><div class="mbox" role="dialog" aria-label="Hernoemen"><p><b>Nummer hernoemen</b></p><input id="renameIn" class="tin" type="text" maxlength="80" autocomplete="off"><div class="mrow"><button type="button" id="rnNo">Annuleer</button><button type="button" id="rnYes" class="primary">Bewaar</button></div></div></div>
 <div class="modal" id="micAsk" hidden><div class="mbox" role="alertdialog" aria-labelledby="maText"><p id="maText"><b>Microfoon gebruiken?</b><br>Vivace luistert naar je piano om te controleren of je de juiste noten speelt. Er wordt niets opgenomen of verstuurd; het geluid wordt alleen op dit toestel geanalyseerd. Daarna vraagt je browser nog zelf om toestemming.</p><div class="mrow"><button type="button" id="maNo">Nee, bedankt</button><button type="button" id="maYes" class="primary">Toestaan</button></div></div></div>
 <div class="modal" id="confirmDel" hidden><div class="mbox" role="alertdialog" aria-labelledby="cdText"><p id="cdText"></p><div class="mrow"><button type="button" id="cdNo">Annuleer</button><button type="button" id="cdYes" class="danger">Wis</button></div></div></div>
@@ -451,7 +485,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
       <button type="button" role="option" data-v="screen"><span>Toetsen op het scherm</span></button>
     </div></div>
     <select id="inSel" hidden aria-hidden="true" tabindex="-1"><option value="auto">Automatisch</option><option value="mic">Microfoon (luistert naar je piano)</option><option value="midi">Digitale piano (MIDI)</option><option value="screen">Toetsen op het scherm</option></select>
-    <div class="prow2"><button id="midi" type="button">Digitale piano koppelen</button><button id="micTest" type="button">Test microfoon <em class="exp">Experimenteel</em></button></div>
+    <div class="prow2"><button id="midi" type="button">Digitale piano koppelen</button><button id="micTest" type="button">Test microfoon <em class="exp">Experimenteel</em></button><button id="calBtn" type="button">Kalibreren</button></div>
   </div>
   <div class="psec"><label class="sl" for="micSens"><span>Gevoeligheid microfoon</span><input id="micSens" type="range" min="1" max="10" step="1" value="7"><b id="micSensV">7</b></label></div>
   <p class="note" style="margin-top:8px"><span id="inTag">Invoer: automatisch</span></p>
@@ -477,6 +511,14 @@ const PN = (function () {
   const noteName = m => NAMES[m % 12] + (Math.floor(m / 12) - 1);
   const freq = m => 440 * Math.pow(2, (m - 69) / 12);
   const HARM = [[12, 0.3], [19, 0.25], [24, 0.2], [28, 0.15], [31, 0.12], [34, 0.1], [36, 0.08]];
+
+  /* kalibratie: versterking en boventoonprofiel per toon (alleen bij live microfoon) */
+  const cal = { on: false, g: new Float32Array(NN).fill(1), tpl: new Array(NN).fill(null) };
+  function setCal(notes) {
+    cal.g.fill(1); cal.tpl = new Array(NN).fill(null);
+    for (const m in (notes || {})) { const i = +m - MIDI_LO; if (i < 0 || i >= NN) continue; const n = notes[m]; cal.g[i] = n.g; cal.tpl[i] = n.t.filter(p => p[0] >= 0 && p[0] < NN); }
+  }
+  function applyGain(m) { if (!cal.on) return; for (let i = 0; i < NN; i++) m[i] *= cal.g[i]; }
 
   let tables = null;
   function buildTables() {
@@ -523,6 +565,12 @@ const PN = (function () {
       found[i] = a;
       res[i] = 0;
       if (i + 1 < NN) res[i + 1] = Math.max(0, res[i + 1] - 0.3 * a);
+      const tp = cal.on && cal.tpl[i];
+      if (tp) {
+        const base = a / cal.g[i];
+        for (let q = 0; q < tp.length; q++) { const k = tp[q][0]; res[k] = Math.max(0, res[k] - tp[q][1] * base * cal.g[k]); }
+        continue;
+      }
       for (let h = 0; h < HARM.length; h++) {
         const k = i + HARM[h][0], d = HARM[h][1] * a;
         if (k >= NN) break;
@@ -697,7 +745,7 @@ const PN = (function () {
     return { res, missed, hits: res.filter(r => r.ok).length };
   }
 
-  return { SR, MIDI_LO, MIDI_HI, NN, MAXWIN, HARM, noteName, freq, buildTables, analyzeFrame, pickNotes, dropHarmonics, mergeGaps, Segmenter, transcribe, toMidi, compare };
+  return { SR, MIDI_LO, MIDI_HI, NN, MAXWIN, HARM, noteName, freq, buildTables, analyzeFrame, pickNotes, cal, setCal, applyGain, dropHarmonics, mergeGaps, Segmenter, transcribe, toMidi, compare };
 })();
 
 </script>
@@ -1398,6 +1446,7 @@ function askMic(){
 }
 let micLvlPct=0;
 async function openMic(cb){
+  PN.cal.on=!cb.noCal;
   if(!(await askMic())){const e=new Error('geweigerd');e.name='NotAllowedError';throw e;}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('geen microfoon');
   let stage='sessie',stream=null,mc=null;
@@ -1424,7 +1473,7 @@ async function openMic(cb){
     tot+=n;fresh+=n;
     if(cb.onSamples)try{cb.onSamples(win);}catch(e){}
     while(fresh>=hop){
-      fresh-=hop;PN.analyzeFrame(win,win.length,mags);
+      fresh-=hop;PN.analyzeFrame(win,win.length,mags);if(cb.onRaw)try{cb.onRaw(mags);}catch(e){}PN.applyGain(mags);
       let mx=0;for(let i=0;i<PN.NN;i++)if(mags[i]>mx)mx=mags[i];
       ref=Math.max(mx,ref*0.9985);const base=Math.max(0.004,sens*ref);
       for(let i=0;i<PN.NN;i++)thr[i]=seg.active(i)?0.5*base:base;
@@ -1433,7 +1482,7 @@ async function openMic(cb){
     }
   };
   try{stage='koppelen';src.connect(proc);proc.connect(mute);mute.connect(c.destination);}catch(e){fail(e);}
-  return {seg,now:()=>(tot-fresh)/SR,stop:()=>{try{proc.onaudioprocess=null;src.disconnect();proc.disconnect();stream.getTracks().forEach(t=>t.stop());}catch(e){}try{mc.close();}catch(e){}try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}seg.flush();}};
+  return {seg,now:()=>(tot-fresh)/SR,stop:()=>{PN.cal.on=false;try{proc.onaudioprocess=null;src.disconnect();proc.disconnect();stream.getTracks().forEach(t=>t.stop());}catch(e){}try{mc.close();}catch(e){}try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}seg.flush();}};
 }
 function micError(e){
   const inFrame=(()=>{try{return window.self!==window.top;}catch(_){return true;}})();
@@ -1583,6 +1632,7 @@ async function startFollow(){
   $('fwBtn').textContent='Stop oefenen';$('pracBtn').classList.add('active');closePanels();
   const tick=()=>{
     if(!fw||fw!==F)return;
+    if(F.scrolling){F.raf=requestAnimationFrame(tick);return;}
     const tg=F.groups[Math.min(F.i,F.groups.length-1)].t,d=tg-view.head;
     if(Math.abs(d)<0.004)view.head=tg;else view.head+=d*0.14;
     follow(view.head);
@@ -1982,6 +2032,7 @@ cv.addEventListener('pointerdown',e=>{
     if(hit!=null){withTimeout(unlock(),1500).then(()=>{try{newBusIfNone();voice(hit,ctx().currentTime+0.03,0.8,90);}catch(e){}});if(fw&&fw.input==='screen')fwHit(hit);else if(pr&&pr.input==='screen'&&pr.state==='run')addPlayed(hit,pr.start+(performance.now()-pr.goWall)/1000*pr.speed,1);else flash[hit]={until:performance.now()+300,color:C.accent};draw();setTimeout(draw,320);}
     return;
   }
+  if(mode==='follow'&&fw){fw.scrolling=true;drag={y:e.clientY,play:false,look:false,fw:true};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';return;}
   if(mode!=='idle'&&mode!=='play')return;
   if(loop&&L.hit&&!selMode){
     const hit=h=>h&&x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h;
@@ -1998,14 +2049,16 @@ cv.addEventListener('pointermove',e=>{
   if(dragH){const r=cv.getBoundingClientRect(),y=e.clientY-r.top,t=snapT(view.head+(L.rollH-y)/L.pps),bs=unitSecs();
     if(dragH.k==='a')loop.a=Math.max(0,Math.min(t,loop.b-bs));else loop.b=Math.min(song.dur,Math.max(t,loop.a+bs));draw();return;}
   if(selTmp){const r=cv.getBoundingClientRect(),y=e.clientY-r.top,t=snapT(view.head+(L.rollH-y)/L.pps);selTmp.a=Math.min(selTmp.from,t);selTmp.b=Math.max(selTmp.from,t);draw();return;}
-  if(!drag)return;const dy=e.clientY-drag.y;drag.y=e.clientY;const h0=view.head;view.head=Math.max(0,Math.min(song.dur,view.head+dy/L.pps));scrollSound(h0,view.head);syncScrub();draw();});
+  if(!drag)return;const dy=e.clientY-drag.y;drag.y=e.clientY;const h0=view.head;view.head=Math.max(0,Math.min(song.dur,view.head+dy/L.pps));if(!drag.fw)scrollSound(h0,view.head);syncScrub();draw();});
 const endSel=()=>{if(!selTmp)return false;const s=selTmp;selTmp=null;selMode=false;
   const bs=unitSecs(),a=s.a,b=s.b>s.a+bs*0.4?s.b:s.a+bs;setLoop(a,b);toast('Herhalen: '+loopLabel(),false,3000);return true;};
-const endDrag=()=>{if(dragH){dragH=null;updateLoopUI();if(mode==='play')startPlayback(Math.min(Math.max(view.head,loop.a),loop.b-0.01));return;}if(endSel())return;if(drag&&drag.look&&mode==='play'){drag=null;cv.style.cursor='grab';seekGo();return;}drag=null;cv.style.cursor='grab';};
+const fwResync=()=>{const F=fw;if(!F)return;F.scrolling=false;let k=F.groups.findIndex(g=>g.t>=view.head-0.02);if(k<0)k=F.groups.length-1;F.i=k;F.rem=new Set(F.groups[k].ps);F.done=false;};
+const endDrag=()=>{if(drag&&drag.fw){drag=null;cv.style.cursor='grab';fwResync();return;}if(dragH){dragH=null;updateLoopUI();if(mode==='play')startPlayback(Math.min(Math.max(view.head,loop.a),loop.b-0.01));return;}if(endSel())return;if(drag&&drag.look&&mode==='play'){drag=null;cv.style.cursor='grab';seekGo();return;}drag=null;cv.style.cursor='grab';};
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);cv.addEventListener('lostpointercapture',endDrag);
 // vangnet: staat de speler 'aan' maar loopt er niets (bv. na scrollen tijdens herhalen), start dan opnieuw
 setInterval(()=>{if(mode==='play'&&!pl&&!drag&&!dragH&&!selTmp&&!starting&&!seeking){try{startPlayback(view.head);}catch(e){stopAll();}}},400);
-cv.addEventListener('wheel',e=>{if(mode!=='idle'&&mode!=='play')return;e.preventDefault();const h0=view.head;view.head=Math.max(0,Math.min(song.dur,view.head-e.deltaY/L.pps));scrollSound(h0,view.head);if(mode==='play'){seekPause();clearTimeout(seekT);seekT=setTimeout(seekGo,450);}syncScrub();draw();},{passive:false});
+let fwWheelT=0;
+cv.addEventListener('wheel',e=>{if(mode==='follow'&&fw){e.preventDefault();fw.scrolling=true;view.head=Math.max(0,Math.min(song.dur,view.head-e.deltaY/L.pps));syncScrub();draw();clearTimeout(fwWheelT);fwWheelT=setTimeout(fwResync,350);return;}if(mode!=='idle'&&mode!=='play')return;e.preventDefault();const h0=view.head;view.head=Math.max(0,Math.min(song.dur,view.head-e.deltaY/L.pps));scrollSound(h0,view.head);if(mode==='play'){seekPause();clearTimeout(seekT);seekT=setTimeout(seekGo,450);}syncScrub();draw();},{passive:false});
 setInterval(()=>{const p=!!(pr||fw),el=$('toast');if(p){if(el.hidden){el.classList.remove('out');$('toastT').textContent='';el.hidden=false;}$('stopPrac').hidden=false;}else if(!el.hidden&&!$('toastT').textContent&&!el.classList.contains('out'))hideToast();},250);
 let lastAct=Date.now();
 for(const ev of ['pointerdown','pointermove','keydown','touchstart'])addEventListener(ev,()=>{lastAct=Date.now();$('uiTop').classList.remove('dim');},{passive:true});
@@ -2198,6 +2251,69 @@ renderPresets();applyTheme();
     else{const start=d.offsetHeight,end=sm.offsetHeight+28;anim=d.animate({height:[start+'px',end+'px']},{duration:380,easing:'cubic-bezier(.22,1,.3,1)'});
       anim.onfinish=()=>{anim=null;d.open=false;d.style.overflow='';};anim.oncancel=()=>{anim=null;d.style.overflow='';};}
   });}
+})();
+/* ---------- kalibratie ---------- */
+(function(){
+  const LO=PN.MIDI_LO,HI=PN.MIDI_HI,NN=PN.NN,KEY='pianonoten.cal';
+  let cal={v:1,notes:{}};try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.notes)cal=j;}catch(e){}
+  PN.setCal(cal.notes);
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cal));}catch(e){}PN.setCal(cal.notes);};
+  const box=$('calBox'),inn=$('calIn'),kb=$('calKb'),msg=$('calMsg'),WH=26,BW=16;
+  const isBlack=m=>[1,3,6,8,10].includes(m%12),name=m=>PN.noteName(m);
+  let sel=60,mic=null,cap=null,keys={},heardSet=new Set(),building=false,advT=0;
+  function build(){if(building)return;building=true;let x=0;inn.innerHTML='';keys={};
+    for(let m=LO;m<=HI;m++){const el=document.createElement('div');el.dataset.m=m;
+      if(!isBlack(m)){el.className='ck w';el.style.left=x+'px';el.style.width=WH+'px';if(m%12===0){const l=document.createElement('span');l.className='lb';l.textContent=name(m);el.appendChild(l);}x+=WH;}
+      else{el.className='ck b';el.style.left=(x-BW/2)+'px';el.style.width=BW+'px';}
+      keys[m]=el;inn.appendChild(el);}
+    inn.style.width=x+'px';
+    inn.addEventListener('pointerdown',e=>{const k=e.target.closest('.ck');if(k){setSel(+k.dataset.m,true);}});}
+  function paint(){for(let m=LO;m<=HI;m++){const el=keys[m];el.classList.toggle('sel',m===sel);el.classList.toggle('cal',!!cal.notes[m]);
+      const h=heardSet.has(m);el.classList.toggle('hear',h);el.classList.toggle('ok',h&&m===sel);el.classList.toggle('bad',h&&m!==sel);}
+    $('calNote').textContent=name(sel);const n=Object.keys(cal.notes).length;$('calCnt').textContent=n+' van '+NN+' tonen gekalibreerd';
+    $('calClear').disabled=!cal.notes[sel];$('calReset').disabled=!n;}
+  function scrollTo(m,smooth){const el=keys[m];if(!el)return;const c=el.offsetLeft+el.offsetWidth/2-kb.clientWidth/2;try{kb.scrollTo({left:Math.max(0,c),behavior:smooth?'smooth':'auto'});}catch(e){kb.scrollLeft=Math.max(0,c);}}
+  function setSel(m,scroll){sel=Math.max(LO,Math.min(HI,m));cap=null;setMsg('');paint();if(scroll)scrollTo(sel,true);}
+  function setMsg(t,cls){msg.textContent=t||'';msg.className='calmsg'+(cls?' '+cls:'');}
+  function hearTxt(){const a=[...heardSet].sort((x,y)=>x-y).map(name);$('calHear').textContent=a.length?'Ik hoor: '+a.join(' '):'Ik luister…';}
+  // opname van één noot: verzamel ruwe amplitudes en bepaal versterking en boventoonprofiel
+  function onRaw(mg){
+    if(!cap||cap.done)return;const now=performance.now();let mx=0;for(let i=0;i<NN;i++)if(mg[i]>mx)mx=mg[i];
+    if(cap.t0==null){if(mx>0.006){cap.t0=now;}else{if(now-cap.start>9000){cap.done=true;setMsg('Ik hoor niets. Speel de noot luider of dichter bij de microfoon.','err');cap=null;$('calGo').disabled=false;}return;}}
+    cap.fr.push({t:now-cap.t0,m:Float32Array.from(mg),e:mx});
+    if(now-cap.t0>1700){cap.done=true;finish();}
+  }
+  function finish(){
+    const fr=cap.fr.filter(f=>f.t>180),i0=sel-LO;cap=null;$('calGo').disabled=false;
+    if(fr.length<4){setMsg('Te kort gehoord. Laat de toets langer ingedrukt.','err');return;}
+    const emax=Math.max(...fr.map(f=>f.e)),use=fr.filter(f=>f.e>=emax*0.4),avg=new Float32Array(NN);
+    for(const f of use)for(let i=0;i<NN;i++)avg[i]+=f.m[i]/use.length;
+    let am=0;for(let i=0;i<NN;i++)if(avg[i]>avg[am])am=i;
+    const d=Math.abs(am-i0),harmonic=[0,12,19,24,28,31,34,36,1,2].includes(d)&&am>=i0-1;
+    if(avg[i0]<0.0015||(avg[am]>avg[i0]*6&&!harmonic)){setMsg('Ik hoor vooral '+name(LO+am)+', niet '+name(sel)+'. Speel de aangegeven toets en probeer opnieuw.','err');return;}
+    const g=Math.max(0.3,Math.min(25,0.05/avg[i0])),t=[];
+    for(let k=0;k<NN;k++){if(k===i0)continue;const r=avg[k]/avg[i0];if(r>=0.06&&r<=8)t.push([k,+r.toFixed(3)]);}
+    t.sort((a,b)=>b[1]-a[1]);cal.notes[sel]={g:+g.toFixed(3),t:t.slice(0,14)};save();
+    setMsg(name(sel)+' gekalibreerd.','ok');paint();
+    if($('calAuto').checked&&sel<HI){clearTimeout(advT);advT=setTimeout(()=>{if(!box.hidden){setSel(sel+1,true);setMsg(name(sel)+': speel deze noot en tik op Kalibreer.');}},1100);}
+  }
+  async function open(){
+    if(pr||fw){toast('Stop eerst het oefenen om te kalibreren.',true,3000);return;}
+    build();box.hidden=false;try{closePanels();}catch(e){}
+    heardSet=new Set();setSel(sel,false);requestAnimationFrame(()=>scrollTo(sel,false));hearTxt();setMsg('Microfoon openen…');
+    try{mic=await openMic({noCal:false,onRaw,onFrame:(t,seg)=>{$('calLvl').style.width=micLvlPct+'%';const s=new Set();seg.st.forEach((x,i)=>{if(x&&x.on)s.add(LO+i);});
+        let ch=s.size!==heardSet.size;if(!ch)for(const m of s)if(!heardSet.has(m)){ch=true;break;}
+        if(ch){heardSet=s;paint();hearTxt();}}});setMsg(name(sel)+': speel deze noot en tik op Kalibreer.');}
+    catch(e){mic=null;setMsg('De microfoon is niet beschikbaar.','err');try{micError(e);}catch(_){}}
+  }
+  function close(){clearTimeout(advT);cap=null;if(mic){try{mic.stop();}catch(e){}mic=null;}box.hidden=true;heardSet=new Set();}
+  $('calBtn').addEventListener('click',open);$('calX').addEventListener('click',close);
+  box.addEventListener('pointerdown',e=>{if(e.target===box)close();});
+  $('calPrev').addEventListener('click',()=>setSel(sel-1,true));$('calNext').addEventListener('click',()=>setSel(sel+1,true));
+  $('calGo').addEventListener('click',()=>{if(!mic){setMsg('De microfoon is niet actief.','err');return;}clearTimeout(advT);cap={start:performance.now(),t0:null,fr:[],done:false};$('calGo').disabled=true;setMsg('Speel nu '+name(sel)+' en houd de toets even ingedrukt…');});
+  $('calClear').addEventListener('click',()=>{delete cal.notes[sel];save();setMsg(name(sel)+' gewist.');paint();});
+  let rs=0;$('calReset').addEventListener('click',()=>{if(!rs){rs=1;$('calReset').textContent='Zeker weten? Tik nogmaals';setTimeout(()=>{rs=0;$('calReset').textContent='Alles wissen';},3000);return;}rs=0;cal.notes={};save();setMsg('Alle kalibratie gewist.');paint();$('calReset').textContent='Alles wissen';});
+  window.__cal={get notes(){return cal.notes;},sel:()=>sel,setSel,open,close};
 })();
 syncChips();
 (function(){const sc=$('infoScr');let t=0;
