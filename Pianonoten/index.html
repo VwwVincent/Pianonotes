@@ -330,7 +330,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 88</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 89</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -362,6 +362,8 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
     <div class="sampst" id="sampSt" hidden></div>
     <div class="knobs" id="knobs"></div>
     <label class="pl" for="metFader" style="margin:14px 0 0"><span>Metronoom <b id="metV"></b></span><input id="metFader" type="range" min="0" max="100" step="1"></label>
+    <label class="tg" style="margin-top:10px"><input type="checkbox" id="metSndCb"><span>Metronoomgeluid</span></label>
+    <label class="tg"><input type="checkbox" id="metGlowCb"><span>Pulserende gloed rond het klavier</span></label>
   </div>
   <div class="pop" id="popSpeed" hidden>
     <label class="pl" for="speed"><span>Tempo <b id="speedV">100 BPM</b></span><input id="speed" type="range" min="40" max="120" value="100" step="5"></label>
@@ -385,6 +387,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 <div class="modal" id="micAsk" hidden><div class="mbox" role="alertdialog" aria-labelledby="maText"><p id="maText"><b>Microfoon gebruiken?</b><br>Vivace luistert naar je piano om te controleren of je de juiste noten speelt. Er wordt niets opgenomen of verstuurd; het geluid wordt alleen op dit toestel geanalyseerd. Daarna vraagt je browser nog zelf om toestemming.</p><div class="mrow"><button type="button" id="maNo">Nee, bedankt</button><button type="button" id="maYes" class="primary">Toestaan</button></div></div></div>
 <div class="modal" id="confirmDel" hidden><div class="mbox" role="alertdialog" aria-labelledby="cdText"><p id="cdText"></p><div class="mrow"><button type="button" id="cdNo">Annuleer</button><button type="button" id="cdYes" class="danger">Wis</button></div></div></div>
 <div class="idlew" id="idleW" hidden><b>Tik op het scherm om door te gaan</b><span id="idleS"></span></div>
+<div id="metGlow" hidden style="position:fixed;z-index:4;pointer-events:none;opacity:0;border-radius:6px"></div>
 <div class="scrim" id="scrim" hidden></div>
 
 <aside class="panel left" id="menuPanel" aria-label="Menu">
@@ -1159,7 +1162,12 @@ function stopAll(){
   try{newBus();}catch(e){}
   setPlayIcon(false);draw();
 }
-function clickAt(w,accent){const c=ctx(),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=accent?1500:1000;g.gain.setValueAtTime(0.0001,w);g.gain.exponentialRampToValueAtTime(Math.max(0.0002,(accent?0.5:0.32)*SM.met(SND.met)),w+0.003);g.gain.exponentialRampToValueAtTime(0.0001,w+0.06);o.connect(g);g.connect(bus);o.start(w);o.stop(w+0.08);}
+let metSnd=true,metGlow=false;try{metSnd=localStorage.getItem('pianonoten.metsnd')!=='0';metGlow=localStorage.getItem('pianonoten.metglow')==='1';}catch(e){}
+function glowAt(w,accent){if(!metGlow)return;const c=ctx();setTimeout(()=>{const g=$('metGlow'),cv=document.querySelector('canvas');if(!g||!cv||!L.kbH)return;const r=cv.getBoundingClientRect();
+  g.style.left=r.left+'px';g.style.width=r.width+'px';g.style.top=(r.top+L.rollH)+'px';g.style.height=L.kbH+'px';g.hidden=false;
+  g.style.boxShadow=accent?'0 0 46px 14px var(--accent),inset 0 0 38px 8px var(--accent)':'0 0 30px 7px var(--accent),inset 0 0 24px 4px var(--accent)';
+  try{g.animate([{opacity:accent?1:.7},{opacity:0}],{duration:accent?460:360,easing:'ease-out'});}catch(e){}},Math.max(0,(w-c.currentTime)*1000));}
+function clickAt(w,accent){glowAt(w,accent);if(!metSnd)return;const c=ctx(),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=accent?1500:1000;g.gain.setValueAtTime(0.0001,w);g.gain.exponentialRampToValueAtTime(Math.max(0.0002,(accent?0.5:0.32)*SM.met(SND.met)),w+0.003);g.gain.exponentialRampToValueAtTime(0.0001,w+0.06);o.connect(g);g.connect(bus);o.start(w);o.stop(w+0.08);}
 let metMode='off';try{const m=localStorage.getItem('pianonoten.metro2');metMode=m==='1'?'count':m==='2'?'cont':'off';}catch(e){}
 function startPlayback(from,countIn){countIn=countIn&&metMode!=='off';
   const c=ctx(),orig=$('src').value==='orig'&&song.buf;let speed=orig?1:speedFactor();
@@ -1979,6 +1987,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){closePanels();closePop();}})
   function set(k,v){SND[k]=Math.max(0,Math.min(1,v));paint(k);applySound();sndSave();}
   const mf=$('metFader'),mv=$('metV');function paintMet(){mf.value=Math.round(SND.met*100);mv.textContent=Math.round(SND.met*100);}
   mf.addEventListener('input',()=>{SND.met=mf.value/100;mv.textContent=mf.value;applySound();sndSave();});mf.addEventListener('dblclick',()=>{SND.met=SDEF.met;paintMet();applySound();sndSave();});paintMet();
+  const sc=$('metSndCb'),gc=$('metGlowCb');sc.checked=metSnd;gc.checked=metGlow;
+  sc.addEventListener('change',()=>{metSnd=sc.checked;try{localStorage.setItem('pianonoten.metsnd',metSnd?'1':'0');}catch(e){}});
+  gc.addEventListener('change',()=>{metGlow=gc.checked;try{localStorage.setItem('pianonoten.metglow',metGlow?'1':'0');}catch(e){}if(metGlow&&metMode==='off')toast('Zet ook de metronoom aan (knop in de balk).',false,3000);});
   for(const k of SKEYS){if(k==='met')continue;
     const w=document.createElement('div');w.className='knob';
     w.innerHTML='<svg viewBox="0 0 54 54" role="slider" tabindex="0" aria-label="'+SLAB[k]+'" aria-valuemin="0" aria-valuemax="100"><path d="'+arc(21,A0,A1)+'" fill="none" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/><path class="vl" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="27" r="14" fill="var(--surface)" stroke="var(--line)"/><line stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/></svg><span>'+SLAB[k]+'</span><span class="kv"></span>';
@@ -2155,7 +2166,7 @@ renderPresets();applyTheme();
 (function(){const b=$('resetApp');let armed=0,t=0;
   b.addEventListener('click',()=>{
     if(!armed){armed=1;b.textContent='Zeker? Tik nogmaals om te resetten';clearTimeout(t);t=setTimeout(()=>{armed=0;b.textContent='Reset de app';},4000);return;}
-    try{for(const k of ['sound','theme','hands','zoom','snap2','echt','metro2','keylet2','scrollsnd','awake','micsens','micok','tourseen'])localStorage.removeItem('pianonoten.'+k);}catch(e){}
+    try{for(const k of ['sound','theme','hands','zoom','snap2','echt','metro2','metsnd','metglow','keylet2','scrollsnd','awake','micsens','micok','tourseen'])localStorage.removeItem('pianonoten.'+k);}catch(e){}
     try{endFollow(true);}catch(e){}try{stopAll();}catch(e){}
     location.reload();});})();
 /* rondleiding */
