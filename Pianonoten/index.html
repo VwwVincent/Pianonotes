@@ -333,7 +333,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 98</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>Vincent Vanwetswinkel</small><small><span id="ver">versie 99</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -457,6 +457,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
     <div class="row" style="margin-top:10px">
       <div class="sl"><label for="sens">Gevoeligheid</label><input id="sens" type="range" min="4" max="30" value="12"><b id="sensV">12%</b></div>
     </div>
+    <label class="tg" style="margin-top:8px"><input type="checkbox" id="monoCb" checked><span>Enkele noten (minder valse toetsen)</span></label>
   </details>
   </div>
   <details id="colBox" class="mi"><summary>Kleuren</summary>
@@ -1468,6 +1469,17 @@ function askMic(){
     $('maYes').onclick=()=>done(true);$('maNo').onclick=()=>done(false);});
 }
 let micLvlPct=0;
+let monoMode=true;try{monoMode=localStorage.getItem('pianonoten.mono')!=='0';}catch(e){}
+function monoFilter(mags,found,seg){
+  let bi=-1,bm=0;for(let i=0;i<PN.NN;i++)if(found[i]>bm){bm=found[i];bi=i;}
+  if(bi<0)return;
+  // zuiverheid: een echte toon steekt boven zijn buren uit (stem en ruis niet)
+  const nb=(mags[Math.max(0,bi-3)]+mags[Math.min(PN.NN-1,bi+3)]+mags[Math.max(0,bi-2)]+mags[Math.min(PN.NN-1,bi+2)])/4;
+  if(mags[bi]<1.5*nb){found.fill(0);return;}
+  // octaaffout: een lagere kandidaat (octaaf/kwint+octaaf onder de top) wint als hij sterk genoeg is
+  let pick=bi;for(const d of [12,19,24]){const j=bi-d;if(j>=0&&found[j]>=0.3*bm&&found[j]>found[pick]*0.3)pick=j;}
+  const v=found[pick];found.fill(0);found[pick]=v;
+}
 async function openMic(cb){
   PN.cal.on=!cb.noCal;
   if(!(await askMic())){const e=new Error('geweigerd');e.name='NotAllowedError';throw e;}
@@ -1500,7 +1512,7 @@ async function openMic(cb){
       let mx=0;for(let i=0;i<PN.NN;i++)if(mags[i]>mx)mx=mags[i];
       ref=Math.max(mx,ref*0.9985);nz.push(mx);if(nz.length>110)nz.shift();if((++nzc&7)===0){const q=nz.slice().sort((x,y)=>x-y);nfl=Math.max(0.0018,Math.min(0.004,3*q[Math.floor(q.length*0.15)]));}const base=Math.max(nfl,sens*ref);
       for(let i=0;i<PN.NN;i++)thr[i]=seg.active(i)?0.5*base:base;
-      PN.pickNotes(mags,thr,res,found);
+      PN.pickNotes(mags,thr,res,found);if(monoMode&&!cb.poly)monoFilter(mags,found,seg);
       const t=(tot-fresh)/SR;seg.feed(t,found,hop/SR);micLvlPct=Math.round(Math.max(0,Math.min(100,(20*Math.log10(Math.max(lvl,1e-5))+50)/45*100)));if(cb.onFrame)cb.onFrame(t,seg,mx);
     }
   };
@@ -1923,6 +1935,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('songPop').hidde
 
 
 /* ---------- noten horen bij handmatig scrollen ---------- */
+$('monoCb').checked=monoMode;$('monoCb').addEventListener('change',e=>{monoMode=e.target.checked;try{localStorage.setItem('pianonoten.mono',monoMode?'1':'0');}catch(_){}});
 $('metPulse').checked=metGlow;$('metPulse').addEventListener('change',e=>{metGlow=e.target.checked;try{localStorage.setItem('pianonoten.metglow',metGlow?'1':'0');}catch(_){}});
 try{$('keyLet').checked=localStorage.getItem('pianonoten.keylet2')==='1';}catch(e){$('keyLet').checked=false;}
 $('keyLet').addEventListener('change',e=>{try{localStorage.setItem('pianonoten.keylet2',e.target.checked?'1':'0');}catch(_){}draw();});
@@ -2171,7 +2184,7 @@ renderPresets();applyTheme();
 (function(){const b=$('resetApp');let armed=0,t=0;
   b.addEventListener('click',()=>{
     if(!armed){armed=1;b.textContent='Zeker? Tik nogmaals om te resetten';clearTimeout(t);t=setTimeout(()=>{armed=0;b.textContent='Reset de app';},4000);return;}
-    try{for(const k of ['sound','theme','hands','zoom','snap2','echt','metro2','metglow','keylet2','scrollsnd','awake','micsens','micok','tourseen'])localStorage.removeItem('pianonoten.'+k);}catch(e){}
+    try{for(const k of ['sound','theme','hands','zoom','snap2','echt','metro2','metglow','mono','keylet2','scrollsnd','awake','micsens','micok','tourseen'])localStorage.removeItem('pianonoten.'+k);}catch(e){}
     try{endFollow(true);}catch(e){}try{stopAll();}catch(e){}
     location.reload();});})();
 /* rondleiding */
