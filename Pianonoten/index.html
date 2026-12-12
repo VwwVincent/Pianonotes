@@ -214,6 +214,8 @@ em.exp{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.06em;t
 #pracPanel .prow2 button{flex:1 1 auto;min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--f-body);padding:0 16px}
 @keyframes popIn{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#idleW{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;width:min(88vw,380px);padding:16px 18px;border-radius:16px;background:rgba(22,24,29,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;text-align:center;display:flex;flex-direction:column;gap:4px;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:fadeIn .4s ease}
+#idleW[hidden]{display:none}#idleW b{font:700 16px var(--f-head)}#idleW span{opacity:.8;font-size:14px}
 @keyframes boxIn{from{opacity:0;transform:translateY(18px) scale(.95)}to{opacity:1;transform:none}}
 .pop:not([hidden]){animation:popIn .4s cubic-bezier(.22,1,.3,1);transform-origin:top right}
 .scrim:not([hidden]){animation:fadeIn .4s ease}
@@ -328,7 +330,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 84</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 86</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -382,6 +384,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 <div class="modal" id="renameBox" hidden><div class="mbox" role="dialog" aria-label="Hernoemen"><p><b>Nummer hernoemen</b></p><input id="renameIn" class="tin" type="text" maxlength="80" autocomplete="off"><div class="mrow"><button type="button" id="rnNo">Annuleer</button><button type="button" id="rnYes" class="primary">Bewaar</button></div></div></div>
 <div class="modal" id="micAsk" hidden><div class="mbox" role="alertdialog" aria-labelledby="maText"><p id="maText"><b>Microfoon gebruiken?</b><br>Vivace luistert naar je piano om te controleren of je de juiste noten speelt. Er wordt niets opgenomen of verstuurd; het geluid wordt alleen op dit toestel geanalyseerd. Daarna vraagt je browser nog zelf om toestemming.</p><div class="mrow"><button type="button" id="maNo">Nee, bedankt</button><button type="button" id="maYes" class="primary">Toestaan</button></div></div></div>
 <div class="modal" id="confirmDel" hidden><div class="mbox" role="alertdialog" aria-labelledby="cdText"><p id="cdText"></p><div class="mrow"><button type="button" id="cdNo">Annuleer</button><button type="button" id="cdYes" class="danger">Wis</button></div></div></div>
+<div class="idlew" id="idleW" hidden><b>Tik op het scherm om door te gaan</b><span id="idleS"></span></div>
 <div class="scrim" id="scrim" hidden></div>
 
 <aside class="panel left" id="menuPanel" aria-label="Menu">
@@ -463,7 +466,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
   <details id="setBox" class="mi"><summary>Instellingen</summary>
     <label class="tg"><input type="checkbox" id="scrollSnd" checked><span>Noten horen bij scrollen</span></label>
     <label class="tg"><input type="checkbox" id="keyLet"><span>Lettertjes op de toetsen</span></label>
-    <label class="tg"><input type="checkbox" id="keepAwake" checked><span>Scherm aan laten</span></label>
+    <input type="checkbox" id="keepAwake" checked hidden>
     <button type="button" id="resetApp" class="linkbtn" style="margin-top:10px">Reset de app</button>
     <p class="note" id="resetNote" style="margin:4px 0 0">Zet alle instellingen terug naar standaard. Je nummers blijven bewaard.</p>
   </details>
@@ -1611,7 +1614,7 @@ function addPlayed(p,t,a){
   flash[p]={until:performance.now()+260,color:ok?C.ok:C.bad};
 }
 /* ---------- wachten op jouw noot ---------- */
-function markHeard(seg){const t=performance.now()+220;seg.st.forEach((s,i)=>{if(s&&s.on)heard.set(PN.MIDI_LO+i,t);});}
+function markHeard(seg){try{window.__act&&seg.st.some(x=>x&&x.on)&&window.__act();}catch(e){}const t=performance.now()+220;seg.st.forEach((s,i)=>{if(s&&s.on)heard.set(PN.MIDI_LO+i,t);});}
 function fwGroups(start,lp){
   const ns=song.notes.filter(n=>hmode(n)==='on'&&n.t0>=start-0.01&&(!lp||n.t0<lp.b-0.01)).sort((a,b)=>a.t0-b.t0),g=[];
   for(const n of ns){const l=g[g.length-1];if(l&&n.t0-l.t<0.05){l.ps.add(n.p);l.ns.push(n);}else g.push({t:n.t0,ps:new Set([n.p]),ns:[n]});}
@@ -2341,12 +2344,23 @@ syncChips();
 /* scherm aan laten */
 (function(){
   const cb=$('keepAwake');let lock=null;
-  try{cb.checked=localStorage.getItem('pianonoten.awake')!=='0';}catch(e){}
+  cb.checked=true;
   async function acquire(){
     if(!cb.checked||document.hidden||lock||!navigator.wakeLock)return;
     try{const l=await navigator.wakeLock.request('screen');lock=l;l.addEventListener('release',()=>{if(lock===l)lock=null;});}catch(e){}
   }
   function drop(){try{if(lock)lock.release();}catch(e){}lock=null;}
+  // na 10 min zonder tik of gespeelde noot: waarschuwing (30 s), daarna scherm vrijgeven
+  const W=$('idleW'),WS=$('idleS');let idle=performance.now(),released=false;
+  function act(){idle=performance.now();if(!W.hidden)W.hidden=true;if(released){released=false;acquire();}}
+  window.__act=act;window.__idleMs=(ms)=>{idle=performance.now()-ms;};
+  ['pointerdown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,act,{passive:true,capture:true}));
+  setInterval(()=>{
+    if(!cb.checked||released||document.hidden)return;
+    const d=performance.now()-idle;
+    if(d>=600000){W.hidden=true;released=true;drop();try{if(typeof stopAll==='function'&&mode!=='idle')stopAll();}catch(e){}toast('Scherm mag nu uitgaan. Tik om verder te gaan.',false,6000);}
+    else if(d>=570000){W.hidden=false;WS.textContent='Anders mag het scherm zo uitgaan.';}
+  },1000);
   cb.addEventListener('change',()=>{try{localStorage.setItem('pianonoten.awake',cb.checked?'1':'0');}catch(e){}cb.checked?acquire():drop();});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)acquire();});
   addEventListener('pageshow',acquire);
