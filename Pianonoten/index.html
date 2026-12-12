@@ -81,7 +81,6 @@ label.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
 details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 summary{cursor:pointer;font-weight:500;font-size:14px}
 select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}.spin{animation-duration:3s}}
 
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -157,7 +156,7 @@ input.wide{width:100%;height:40px;accent-color:var(--accent)}
 .knob .kv{color:var(--ink);font-size:11px;font-variant-numeric:tabular-nums}
 @media(max-width:480px){.knobs{grid-template-columns:repeat(4,1fr)}.knob svg{width:50px;height:50px}}
 .scrim{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.35)}.scrim[hidden]{display:none}
-.panel{position:fixed;z-index:9;top:0;bottom:0;right:0;width:min(440px,86vw);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--surface);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .28s;overflow-y:auto;
+.panel{position:fixed;z-index:9;top:0;bottom:0;right:0;width:min(440px,86vw);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--surface);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .5s cubic-bezier(.22,1,.3,1);overflow-y:auto;
   padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) 16px;visibility:hidden}
 .panel.open{transform:none;visibility:visible}
 .panel.left{right:auto;left:0;border-left:none;border-right:1px solid var(--line);transform:translateX(-105%)}
@@ -198,6 +197,32 @@ input.wide{width:100%;height:40px;accent-color:var(--accent)}
 #tour .tdots i{transition:width .5s cubic-bezier(.22,1,.3,1),opacity .4s ease,background .4s!important}
 #tour button{transition:color .2s,transform .15s!important}
 :root[data-theme="light"] #tour .tspot{box-shadow:0 0 0 100vmax rgba(20,22,32,.55)}
+#pracPanel .psec{border-top:1px solid var(--line);padding:16px 0 4px}
+#pracPanel .psec>.note{display:block;margin:0 0 6px 2px}
+#pracPanel .psec .sl{justify-content:space-between;width:100%}#pracPanel .psec .sl input{flex:1;width:auto}
+.acc{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .45s cubic-bezier(.22,1,.3,1),opacity .35s ease!important}
+.acc.open{grid-template-rows:1fr;opacity:1}
+.acc-in{overflow:hidden;min-height:0;display:flex;flex-direction:column}
+.acc-in button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:48px;justify-content:center;padding:6px 18px;margin:4px 0 0;border:1px solid transparent;border-radius:18px;background:transparent;color:var(--ink);font:500 15px var(--f-body);text-align:left;width:100%;transform:translateY(-6px);transition:transform .45s cubic-bezier(.22,1,.3,1),background .2s!important}
+.acc.open .acc-in button{transform:none}
+.acc.open .acc-in button:nth-child(2){transition-delay:.04s}.acc.open .acc-in button:nth-child(3){transition-delay:.08s}.acc.open .acc-in button:nth-child(4){transition-delay:.12s}
+.acc-in button:first-child{margin-top:8px}
+.acc-in button small{font-size:12px;color:var(--muted)}
+.acc-in button.cur{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.acc-in button.cur span::after{content:"  ✓"}
+em.exp{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ff9a1f;border:1px solid #ff9a1f;border-radius:9px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+#pracPanel .prow2{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+#pracPanel .prow2 button{flex:1 1 auto;min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--f-body);padding:0 16px}
+@keyframes popIn{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes boxIn{from{opacity:0;transform:translateY(18px) scale(.95)}to{opacity:1;transform:none}}
+.pop:not([hidden]){animation:popIn .4s cubic-bezier(.22,1,.3,1);transform-origin:top right}
+.scrim:not([hidden]){animation:fadeIn .4s ease}
+.modal:not([hidden]){animation:fadeIn .3s ease}
+.modal:not([hidden])>*{animation:boxIn .5s cubic-bezier(.22,1,.3,1)}
+#toast:not([hidden]){animation:popIn .4s cubic-bezier(.22,1,.3,1)}
+.panel.open>*{animation:fadeIn .5s ease both}
+details.mi>:not(summary){will-change:height}
 #status:empty{display:none}
 .infobar{margin:22px -2px 0;padding:2px 2px calc(2px + env(safe-area-inset-bottom,0px));background:var(--surface)}
 .infobar button{border:0;background:transparent;color:var(--muted);padding:8px 4px;font-size:14px;cursor:pointer;-webkit-appearance:none;appearance:none}
@@ -213,7 +238,6 @@ details.mi[open]>summary::after{transform:rotate(90deg)}
 details.mi>summary::-webkit-details-marker{display:none}
 .songsel{margin-bottom:14px}
 @media (max-width:560px){.bar1{gap:5px}button#speedBtn{margin-right:8px}button#loopBtn{margin-left:8px}button.chip{width:40px;height:40px;min-height:40px}button.chip svg{width:24px;height:24px}button.pillbtn{padding:0 9px;font-size:12.5px}.title{display:none}.bar1{gap:0}button.ic{width:40px}button.ic.play{width:48px}button.chip{width:32px;height:32px;min-height:32px}}
-@media (prefers-reduced-motion:reduce){.panel{transition:none}}
 select,select.songsel,input[type=text]{border-radius:24px!important;padding-left:18px!important;padding-right:18px!important;min-height:46px}
 select{-webkit-appearance:none;appearance:none;padding-right:40px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
 select.songsel{padding-top:0;padding-bottom:0}
@@ -254,7 +278,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 71</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 73</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -399,14 +423,19 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
   <div class="row" hidden>
     <button id="prac" class="primary" type="button" style="padding:12px 22px;font-size:16px">Start oefenen</button>
   </div>
-  <h3>Hoe speel je?</h3>
-  <label class="sl" for="micSens" style="margin-bottom:8px"><span>Gevoeligheid microfoon</span><input id="micSens" type="range" min="1" max="10" step="1" value="7"><b id="micSensV">7</b></label>
-  <div class="row">
-    <label class="sl" for="inSel"><span>Invoer</span>
-      <select id="inSel"><option value="auto">Automatisch</option><option value="mic">Microfoon (luistert naar je piano)</option><option value="midi">Digitale piano (MIDI)</option><option value="screen">Toetsen op het scherm</option></select></label>
-    <button id="midi" type="button">Digitale piano koppelen</button>
-    <button id="micTest" type="button">Test microfoon</button>
+  <div class="psec">
+    <span class="note">Invoer</span>
+    <button type="button" id="inBtn" class="songbtn" aria-expanded="false" aria-controls="inList"><span id="inBtnT">Automatisch</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="acc" id="inList"><div class="acc-in" role="listbox" aria-label="Invoer">
+      <button type="button" role="option" data-v="auto"><span>Automatisch</span></button>
+      <button type="button" role="option" data-v="mic"><span>Microfoon <em class="exp">Experimenteel</em></span><small>Luistert naar je piano</small></button>
+      <button type="button" role="option" data-v="midi"><span>Digitale piano (MIDI)</span></button>
+      <button type="button" role="option" data-v="screen"><span>Toetsen op het scherm</span></button>
+    </div></div>
+    <select id="inSel" hidden aria-hidden="true" tabindex="-1"><option value="auto">Automatisch</option><option value="mic">Microfoon (luistert naar je piano)</option><option value="midi">Digitale piano (MIDI)</option><option value="screen">Toetsen op het scherm</option></select>
+    <div class="prow2"><button id="midi" type="button">Digitale piano koppelen</button><button id="micTest" type="button">Test microfoon <em class="exp">Experimenteel</em></button></div>
   </div>
+  <div class="psec"><label class="sl" for="micSens"><span>Gevoeligheid microfoon</span><input id="micSens" type="range" min="1" max="10" step="1" value="7"><b id="micSensV">7</b></label></div>
   <p class="note" style="margin-top:8px"><span id="inTag">Invoer: automatisch</span></p>
   <div class="meter" id="meter" hidden><i id="lvlI"></i></div>
   <div id="pstatus" role="status" aria-live="polite"></div>
@@ -2114,6 +2143,27 @@ renderPresets();applyTheme();
     addEventListener('resize',onR);addEventListener('keydown',onK,true);}
   $('helpBtn').addEventListener('click',()=>{try{closePanels();}catch(e){}setTimeout(start,380);});
   window.__tour={start,close,get open(){return !!root;},get step(){return i;},get steps(){return steps.length;},next:()=>go(i+1)};
+})();
+/* invoer-keuze */
+(function(){const btn=$('inBtn'),list=$('inList'),sel=$('inSel');if(!btn)return;
+  const rows=[...list.querySelectorAll('button')];
+  function sync(){const v=sel.value;rows.forEach(r=>r.classList.toggle('cur',r.dataset.v===v));const t=rows.find(r=>r.dataset.v===v);$('inBtnT').innerHTML=t?t.querySelector('span').innerHTML:'Automatisch';}
+  function toggle(o){const open=o==null?!list.classList.contains('open'):o;list.classList.toggle('open',open);btn.setAttribute('aria-expanded',open);}
+  btn.addEventListener('click',()=>toggle());
+  rows.forEach(r=>r.addEventListener('click',()=>{sel.value=r.dataset.v;sel.dispatchEvent(new Event('change',{bubbles:true}));sync();setTimeout(()=>toggle(false),120);}));
+  sel.addEventListener('change',sync);sync();
+  window.__inSync=sync;
+  const pc=$('pracClose');if(pc)pc.addEventListener('click',()=>toggle(false));
+})();
+/* soepel openklappen van uitklapmenu's */
+(function(){for(const d of document.querySelectorAll('details.mi')){const sm=d.querySelector('summary');let anim=null;
+  sm.addEventListener('click',e=>{e.preventDefault();if(anim){anim.cancel();anim=null;}
+    const open=d.open;d.style.overflow='hidden';
+    if(!open){d.open=true;const end=d.offsetHeight,start=sm.offsetHeight+28;anim=d.animate({height:[start+'px',end+'px']},{duration:450,easing:'cubic-bezier(.22,1,.3,1)'});
+      anim.onfinish=anim.oncancel=()=>{anim=null;d.style.overflow='';};}
+    else{const start=d.offsetHeight,end=sm.offsetHeight+28;anim=d.animate({height:[start+'px',end+'px']},{duration:380,easing:'cubic-bezier(.22,1,.3,1)'});
+      anim.onfinish=()=>{anim=null;d.open=false;d.style.overflow='';};anim.oncancel=()=>{anim=null;d.style.overflow='';};}
+  });}
 })();
 syncChips();
 (function(){const sc=$('infoScr');let t=0;
