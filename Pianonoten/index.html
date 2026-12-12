@@ -242,6 +242,7 @@ details.mi>:not(summary){will-change:height}
 @keyframes swOut{to{transform:translateY(-100%);opacity:0}}
 @keyframes swIn{to{transform:none}}
 #toastT:empty{display:none}
+.toast:has(#toastT:empty){padding:6px}.toast:has(#toastT:empty) button{margin:0}
 .scrim.below{top:var(--pbt,70px);background:transparent}
 #status:empty{display:none}
 .infobar{margin:22px -2px 0;padding:2px 2px calc(2px + env(safe-area-inset-bottom,0px));background:var(--surface)}
@@ -298,7 +299,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 76</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 77</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -407,7 +408,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
       <label class="btn" for="file">Audio- of videobestand kiezen<input id="file" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.flac,.mp4,.mov"></label>
     </div>
     <div class="row" style="margin-top:10px">
-      <div class="sl"><label for="sens">Gevoeligheid</label><input id="sens" type="range" min="4" max="30" value="10"><b id="sensV">10%</b></div>
+      <div class="sl"><label for="sens">Gevoeligheid</label><input id="sens" type="range" min="4" max="30" value="12"><b id="sensV">12%</b></div>
     </div>
   </details>
   </div>
@@ -712,7 +713,7 @@ const BLACK=[1,3,6,8,10], WB=[0,0,1,1,2,3,3,4,4,5,5,6];
 const isBlack=p=>BLACK.includes(((p%12)+12)%12);
 var fw=null,heard=new Map();
 let toastTimer=null,hideT=0;
-function hideToast(){const el=$('toast');if(el.hidden||el.classList.contains('out'))return;clearTimeout(toastTimer);el.classList.add('out');clearTimeout(hideT);hideT=setTimeout(()=>{el.hidden=true;el.classList.remove('out');},300);}
+function hideToast(){const el=$('toast');if(el.hidden||el.classList.contains('out'))return;if(pr||fw){clearTimeout(toastTimer);$('toastT').textContent='';el.classList.remove('err');return;}clearTimeout(toastTimer);el.classList.add('out');clearTimeout(hideT);hideT=setTimeout(()=>{el.hidden=true;el.classList.remove('out');},300);}
 function toast(t,err,ms){
   const el=$('toast');
   if(!t){hideToast();return;}
@@ -724,7 +725,7 @@ function toast(t,err,ms){
 }
 const panelOpen=()=>document.querySelector('.panel.open');
 function status(t,err){const e=$('status');e.textContent=t||'';e.className=err?'err':'';if(t&&!panelOpen())toast(t,err);}
-function pstatus(t,err){const e=$('pstatus');e.textContent=t||'';e.className=err?'err':'';if(t)toast(t,err);}
+function pstatus(t,err){const e=$('pstatus');e.textContent=t||'';e.className=err?'err':'';if(t&&(err||!(pr||fw)))toast(t,err);}
 function setTag(t){$('srcTag').textContent=t;$('songTitle').textContent=t;try{renderSongList();}catch(e){}}
 function setPlayIcon(on){const b=$('play');b.innerHTML=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>';b.setAttribute('aria-label',on?'Pauze':'Afspelen');b.title=on?'Pauze':'Afspelen';}
 function barBottom(){try{const b=Math.ceil($('uiTop').getBoundingClientRect().bottom)+2;document.documentElement.style.setProperty('--pbt',b+'px');return b;}catch(e){return 70;}}
@@ -1416,7 +1417,7 @@ async function openMic(cb){
   proc.onaudioprocess=e=>{
     const inp=e.inputBuffer.getChannelData(0),out=[];
     let pk=0;for(let q=0;q<inp.length;q++){const av=inp[q]<0?-inp[q]:inp[q];if(av>pk)pk=av;}pk*=3;lvl=Math.max(pk,lvl*0.92);
-    while(pos<inp.length){const i=Math.floor(pos),f=pos-i,a=i===0?last:inp[i-1],b=inp[i];out.push((a*(1-f)+b*f)*3);pos+=ratio;}
+    while(pos<inp.length){const i=Math.floor(pos),f=pos-i,a=i===0?last:inp[i-1],b=inp[i];out.push(a*(1-f)+b*f);pos+=ratio;}
     last=inp[inp.length-1];pos-=inp.length;
     const n=out.length;if(!n)return;const m=Math.min(n,win.length);
     win.copyWithin(0,m);for(let k=0;k<m;k++)win[win.length-m+k]=out[n-m+k];
@@ -2005,6 +2006,7 @@ cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',end
 // vangnet: staat de speler 'aan' maar loopt er niets (bv. na scrollen tijdens herhalen), start dan opnieuw
 setInterval(()=>{if(mode==='play'&&!pl&&!drag&&!dragH&&!selTmp&&!starting&&!seeking){try{startPlayback(view.head);}catch(e){stopAll();}}},400);
 cv.addEventListener('wheel',e=>{if(mode!=='idle'&&mode!=='play')return;e.preventDefault();const h0=view.head;view.head=Math.max(0,Math.min(song.dur,view.head-e.deltaY/L.pps));scrollSound(h0,view.head);if(mode==='play'){seekPause();clearTimeout(seekT);seekT=setTimeout(seekGo,450);}syncScrub();draw();},{passive:false});
+setInterval(()=>{const p=!!(pr||fw),el=$('toast');if(p){if(el.hidden){el.classList.remove('out');$('toastT').textContent='';el.hidden=false;}$('stopPrac').hidden=false;}else if(!el.hidden&&!$('toastT').textContent&&!el.classList.contains('out'))hideToast();},250);
 let lastAct=Date.now();
 for(const ev of ['pointerdown','pointermove','keydown','touchstart'])addEventListener(ev,()=>{lastAct=Date.now();$('uiTop').classList.remove('dim');},{passive:true});
 setInterval(()=>{const busy=mode==='play'||mode==='count'||mode==='practice',d=busy&&Date.now()-lastAct>3500&&!panelOpen()&&$('popSpeed').hidden&&$('popSnd').hidden;if(d){const ae=document.activeElement;if(ae&&ae!==document.body&&$('uiTop').contains(ae)&&ae.tagName!=='INPUT')try{ae.blur();}catch(e){}}$('uiTop').classList.toggle('dim',d);},700);
