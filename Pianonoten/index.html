@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="nl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Vivace</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -265,6 +265,8 @@ details.mi>:not(summary){will-change:height}
 .calrow button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .mrow.calrow button.danger{background:transparent;color:var(--bad,#ff6a6a);border-color:var(--bad,#ff6a6a)}
 .calrow button:disabled{opacity:.5}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+input,select,textarea{font-size:max(16px,1em)}
 #toastT:empty{display:none}
 .toast:has(#toastT:empty){padding:6px}.toast:has(#toastT:empty) button{margin:0}
 .scrim.below{top:var(--pbt,70px);background:transparent}
@@ -323,7 +325,7 @@ label.tg{display:flex;align-items:center;gap:12px;margin:16px 2px 0;font-size:15
 </style>
 
 <div id="splash" aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small></div></div>
-<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 79</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
+<div id="infoScr" class="out" hidden aria-hidden="true"><img src="splash_icon.png" alt=""><div><b>Viva Labs</b><small>A division of Vincent Vanwetswinkel.</small><small><span id="ver">versie 80</span></small><small style="margin-top:2px">Pianosamples: Salamander Grand Piano (Alexander Holm)</small></div></div>
 <div class="app">
  <div class="stage" id="stage">
   <canvas id="roll" aria-label="Verticale pianorol met toetsen onderaan"></canvas>
@@ -2252,6 +2254,12 @@ renderPresets();applyTheme();
       anim.onfinish=()=>{anim=null;d.open=false;d.style.overflow='';};anim.oncancel=()=>{anim=null;d.style.overflow='';};}
   });}
 })();
+/* nooit zoomen */
+(function(){const stop=e=>{e.preventDefault();};
+  for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,stop,{passive:false});
+  document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
+  document.addEventListener('dblclick',e=>{if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault();},{passive:false});
+})();
 /* ---------- kalibratie ---------- */
 (function(){
   const LO=PN.MIDI_LO,HI=PN.MIDI_HI,NN=PN.NN,KEY='pianonoten.cal';
@@ -2277,24 +2285,32 @@ renderPresets();applyTheme();
   function setMsg(t,cls){msg.textContent=t||'';msg.className='calmsg'+(cls?' '+cls:'');}
   function hearTxt(){const a=[...heardSet].sort((x,y)=>x-y).map(name);$('calHear').textContent=a.length?'Ik hoor: '+a.join(' '):'Ik luister…';}
   // opname van één noot: verzamel ruwe amplitudes en bepaal versterking en boventoonprofiel
+  const hist=[];
   function onRaw(mg){
-    if(!cap||cap.done)return;const now=performance.now();let mx=0;for(let i=0;i<NN;i++)if(mg[i]>mx)mx=mg[i];
-    if(cap.t0==null){if(mx>0.006){cap.t0=now;}else{if(now-cap.start>9000){cap.done=true;setMsg('Ik hoor niets. Speel de noot luider of dichter bij de microfoon.','err');cap=null;$('calGo').disabled=false;}return;}}
+    const now=performance.now();let mx=0;for(let i=0;i<NN;i++)if(mg[i]>mx)mx=mg[i];
+    hist.push(mx);if(hist.length>70)hist.shift();
+    if(!cap||cap.done)return;
+    if(cap.t0==null){
+      if(cap.base==null){const h=hist.slice(0,-1).sort((x,y)=>x-y);cap.base=h.length?h[Math.floor(h.length*0.2)]:0.001;}
+      if(mx>Math.max(0.0025,cap.base*2.5)){cap.t0=now;}
+      else{if(now-cap.start>10000){cap.done=true;setMsg('Ik hoor niets. Speel de noot luider of dichter bij de microfoon.','err');cap=null;$('calGo').disabled=false;}return;}}
     cap.fr.push({t:now-cap.t0,m:Float32Array.from(mg),e:mx});
-    if(now-cap.t0>1700){cap.done=true;finish();}
+    if(now-cap.t0>1900){cap.done=true;finish();}
   }
   function finish(){
-    const fr=cap.fr.filter(f=>f.t>180),i0=sel-LO;cap=null;$('calGo').disabled=false;
-    if(fr.length<4){setMsg('Te kort gehoord. Laat de toets langer ingedrukt.','err');return;}
-    const emax=Math.max(...fr.map(f=>f.e)),use=fr.filter(f=>f.e>=emax*0.4),avg=new Float32Array(NN);
+    const fr=cap.fr.filter(f=>f.t>120),i0=sel-LO;cap=null;$('calGo').disabled=false;
+    if(fr.length<3){setMsg('Te kort gehoord. Laat de toets langer ingedrukt.','err');return;}
+    const emax=Math.max(...fr.map(f=>f.e)),use=fr.filter(f=>f.e>=emax*0.25),avg=new Float32Array(NN);
     for(const f of use)for(let i=0;i<NN;i++)avg[i]+=f.m[i]/use.length;
     let am=0;for(let i=0;i<NN;i++)if(avg[i]>avg[am])am=i;
-    const d=Math.abs(am-i0),harmonic=[0,12,19,24,28,31,34,36,1,2].includes(d)&&am>=i0-1;
-    if(avg[i0]<0.0015||(avg[am]>avg[i0]*6&&!harmonic)){setMsg('Ik hoor vooral '+name(LO+am)+', niet '+name(sel)+'. Speel de aangegeven toets en probeer opnieuw.','err');return;}
-    const g=Math.max(0.3,Math.min(25,0.05/avg[i0])),t=[];
-    for(let k=0;k<NN;k++){if(k===i0)continue;const r=avg[k]/avg[i0];if(r>=0.06&&r<=8)t.push([k,+r.toFixed(3)]);}
-    t.sort((a,b)=>b[1]-a[1]);cal.notes[sel]={g:+g.toFixed(3),t:t.slice(0,14)};save();
-    setMsg(name(sel)+' gekalibreerd.','ok');paint();
+    // wat je speelt geldt als de gekozen toon: neem de sterkste respons in of naast de toon
+    let a0=avg[i0];for(const d of [-1,1])if(i0+d>=0&&i0+d<NN&&avg[i0+d]>a0)a0=avg[i0+d];
+    if(a0<0.0004){setMsg('Te zacht om '+name(sel)+' te meten. Speel iets luider of dichter bij de microfoon.','err');return;}
+    const g=Math.max(0.3,Math.min(60,0.05/a0)),t=[];
+    for(let k=0;k<NN;k++){if(k===i0)continue;const r=avg[k]/a0;if(r>=0.05&&r<=30)t.push([k,+r.toFixed(3)]);}
+    t.sort((a,b)=>b[1]-a[1]);cal.notes[sel]={g:+g.toFixed(3),t:t.slice(0,16)};save();
+    const odd=Math.abs(am-i0)>1&&![12,19,24,28,31,34,36].includes(am-i0)&&avg[am]>a0*6;
+    setMsg(name(sel)+' gekalibreerd.'+(odd?' (Let op: ik hoorde vooral '+name(LO+am)+'. Speelde je de juiste toets?)':''),odd?'':'ok');paint();
     if($('calAuto').checked&&sel<HI){clearTimeout(advT);advT=setTimeout(()=>{if(!box.hidden){setSel(sel+1,true);setMsg(name(sel)+': speel deze noot en tik op Kalibreer.');}},1100);}
   }
   async function open(){
@@ -2310,7 +2326,7 @@ renderPresets();applyTheme();
   $('calBtn').addEventListener('click',open);$('calX').addEventListener('click',close);
   box.addEventListener('pointerdown',e=>{if(e.target===box)close();});
   $('calPrev').addEventListener('click',()=>setSel(sel-1,true));$('calNext').addEventListener('click',()=>setSel(sel+1,true));
-  $('calGo').addEventListener('click',()=>{if(!mic){setMsg('De microfoon is niet actief.','err');return;}clearTimeout(advT);cap={start:performance.now(),t0:null,fr:[],done:false};$('calGo').disabled=true;setMsg('Speel nu '+name(sel)+' en houd de toets even ingedrukt…');});
+  $('calGo').addEventListener('click',()=>{if(!mic){setMsg('De microfoon is niet actief.','err');return;}clearTimeout(advT);cap={start:performance.now(),t0:null,base:null,fr:[],done:false};$('calGo').disabled=true;setMsg('Speel nu '+name(sel)+' en houd de toets even ingedrukt…');});
   $('calClear').addEventListener('click',()=>{delete cal.notes[sel];save();setMsg(name(sel)+' gewist.');paint();});
   let rs=0;$('calReset').addEventListener('click',()=>{if(!rs){rs=1;$('calReset').textContent='Zeker weten? Tik nogmaals';setTimeout(()=>{rs=0;$('calReset').textContent='Alles wissen';},3000);return;}rs=0;cal.notes={};save();setMsg('Alle kalibratie gewist.');paint();$('calReset').textContent='Alles wissen';});
   window.__cal={get notes(){return cal.notes;},sel:()=>sel,setSel,open,close};
